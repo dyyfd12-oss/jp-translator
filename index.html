@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>한·일 AI 번역기 & 발음 가이드</title>
+    <title>한·일 AI 번역기 & 실전 회화 가이드</title>
     <!-- 파비콘 및 모바일 홈 화면 앱 아이콘 연결 -->
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="apple-touch-icon" href="logo.png">
     <!-- Tailwind CSS 로드 -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 경량 웹폰트 로드 (한국어/일본어 가독성 필수 웨이트만 선택 로드) -->
+    <!-- 경량 웹폰트 로드 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
@@ -25,7 +25,6 @@
         }
     </script>
     <style>
-        /* 커스텀 스크롤바 및 미세 애니메이션 */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
@@ -40,13 +39,12 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
-        .pulse-ring {
-            animation: pulseRing 1.5s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
         }
-        @keyframes pulseRing {
-            0% { transform: scale(0.95); opacity: 0.75; }
-            70% { transform: scale(1.25); opacity: 0; }
-            100% { transform: scale(1.25); opacity: 0; }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
         .toast-enter {
             animation: toastSlideUp 0.25s ease-out forwards;
@@ -71,24 +69,30 @@
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
                         <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">한·일 AI 번역기</h1>
-                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-600 border border-indigo-100">발음 가이드</span>
+                        <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-600 border border-indigo-100">실전 회화</span>
                     </div>
-                    <p class="text-[11px] sm:text-xs text-slate-500 truncate">실전 여행 회화 · 한국어 독음 · 음성 듣기</p>
+                    <p class="text-[11px] sm:text-xs text-slate-500 truncate">상황별 여행 회화집 · 발음 · 음성 듣기</p>
                 </div>
             </div>
 
-            <!-- 우측 유틸 버튼 (번역 기록 & 50음도 문자표) -->
+            <!-- 우측 유틸 버튼 (실전 회화집 & 번역 기록 & 50음도 문자표) -->
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <button id="openHistoryBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200/80 transition cursor-pointer">
+                <button id="openPhrasebookBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 shadow-xs shadow-indigo-200 transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                    <span>실전 회화</span>
+                </button>
+                <button id="openHistoryBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200/80 transition cursor-pointer">
                     <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
-                    <span>기록</span>
+                    <span class="hidden sm:inline">기록</span>
                     <span id="historyCountBadge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-indigo-600 text-white">0</span>
                 </button>
-                <button id="openKanaChartBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200/80 transition cursor-pointer">
+                <button id="openKanaChartBtn" type="button" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200/80 transition cursor-pointer">
                     <span class="font-bold text-indigo-600">あ</span>
-                    <span>문자표</span>
+                    <span class="hidden sm:inline">문자표</span>
                 </button>
             </div>
         </div>
@@ -143,7 +147,7 @@
             </div>
         </section>
 
-        <!-- 언어 방향 선택 바 (모바일에서도 항상 한 줄 유지) -->
+        <!-- 언어 방향 선택 바 -->
         <section class="rounded-2xl bg-white border border-slate-200/90 p-2 sm:p-2.5 shadow-xs flex items-center justify-between gap-2">
             <button id="sourceLangBadge" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-sm sm:text-base flex items-center justify-center gap-2 border border-indigo-100 transition">
                 <span id="sourceLangFlag" class="text-base sm:text-lg">🇰🇷</span>
@@ -183,7 +187,7 @@
                     </div>
                 </div>
 
-                <textarea id="sourceTextarea" rows="5" maxlength="1000" placeholder="번역할 한국어 문장을 입력하세요... (Enter로 즉시 번역, Shift+Enter로 줄바꿈)" class="w-full flex-1 p-4 text-base sm:text-lg text-slate-900 placeholder-slate-400 resize-none focus:outline-none leading-relaxed"></textarea>
+                <textarea id="sourceTextarea" rows="5" maxlength="1000" placeholder="공항·교통·호텔·식당·쇼핑·편의점 문장을 입력하세요... (Enter로 즉시 번역)" class="w-full flex-1 p-4 text-base sm:text-lg text-slate-900 placeholder-slate-400 resize-none focus:outline-none leading-relaxed"></textarea>
 
                 <!-- 빠른 예시 문장 칩 -->
                 <div id="exampleChipsContainer" class="px-4 pb-3 flex flex-wrap gap-1.5"></div>
@@ -214,6 +218,12 @@
                 <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-indigo-50/40">
                     <span id="outputHeaderLabel" class="text-xs font-bold text-indigo-700">일본어 번역 결과</span>
                     <div class="flex items-center gap-1">
+                        <button id="presentTargetBtn" type="button" title="직원에게 큰 화면으로 보여주기" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-violet-700 hover:bg-violet-100/70 transition cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+                            </svg>
+                            <span>크게 보기</span>
+                        </button>
                         <button id="speakTargetBtn" type="button" title="번역 결과 음성 듣기" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-indigo-600 hover:bg-indigo-100/70 transition cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
@@ -235,7 +245,7 @@
                         <span class="text-slate-400 font-normal text-base">번역된 문장이 여기에 표시됩니다.</span>
                     </div>
 
-                    <!-- 일본어 발음 가이드 박스 (한국어 독음 + 히라가나 읽기) -->
+                    <!-- 일본어 발음 가이드 박스 -->
                     <div id="pronunciationCard" class="hidden rounded-xl bg-gradient-to-br from-indigo-50/90 to-violet-50/70 border border-indigo-100 p-3.5 space-y-2">
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">한국어 발음 가이드</span>
@@ -264,7 +274,82 @@
             </div>
 
         </section>
+
+        <!-- 하단 실전 여행 회화 바로가기 배너 -->
+        <section class="rounded-2xl bg-white border border-indigo-100 p-4 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div class="space-y-0.5">
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700">오프라인 즉시 사용</span>
+                    <h2 class="text-sm sm:text-base font-bold text-slate-900">상황별 일본 실전 여행 회화집 (80+ 핵심 구문)</h2>
+                </div>
+                <p class="text-xs text-slate-500">식당·교통·편의점·쇼핑·호텔·긴급상황 구문을 터치 한 번으로 발음 듣기 & 점원에게 크게 보여주기</p>
+            </div>
+            <button id="openPhrasebookBannerBtn" type="button" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-bold border border-indigo-200/80 transition cursor-pointer shrink-0">
+                실전 회화집 열기 →
+            </button>
+        </section>
+
     </main>
+
+    <!-- =========================================================================
+         실전 여행 회화집 슬라이드 드로어 (카테고리 + 검색 + 음성 + 큰 화면 제시)
+         ========================================================================= -->
+    <div id="phrasebookOverlay" aria-hidden="true" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex justify-end">
+        <div class="w-full max-w-2xl bg-slate-50 h-full shadow-2xl flex flex-col border-l border-slate-200">
+            <!-- 드로어 헤더 -->
+            <div class="px-4 py-3.5 bg-white border-b border-slate-200 flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900">일본 실전 여행 회화집</h2>
+                    <p class="text-xs text-slate-500">구문·발음·뜻 확인 및 원터치 음성 재생 · 직원 제시용 큰 화면 지원</p>
+                </div>
+                <button id="closePhrasebookBtn" type="button" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 transition cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- 검색바 & 카테고리 탭 -->
+            <div class="bg-white border-b border-slate-200 px-4 pt-3 pb-2.5 space-y-2.5">
+                <div class="relative">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <input id="phraseSearchInput" type="search" placeholder="상황, 한국어 뜻, 일본어, 발음 검색 (예: 계산, 봉투, 파출소, 난바역, 알레르기...)" class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-slate-100/80 border border-slate-200 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-400 transition">
+                </div>
+                <div id="phraseCategoryTabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+            </div>
+
+            <!-- 회화 카드 목록 -->
+            <div id="phrasebookListContainer" class="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-2.5"></div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         직원에게 크게 보여주기 (전체화면 제시 카드 모달)
+         ========================================================================= -->
+    <div id="presentModalOverlay" aria-hidden="true" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-xl rounded-3xl bg-white p-6 sm:p-8 shadow-2xl space-y-5 text-center relative">
+            <button id="closePresentModalBtn" type="button" class="absolute right-4 top-4 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+            <p id="presentMeaningText" class="text-sm sm:text-base font-semibold text-slate-500 pt-2"></p>
+            <p id="presentJapaneseText" class="text-2xl sm:text-4xl font-bold text-slate-900 leading-snug break-words py-2"></p>
+            <div class="rounded-2xl bg-indigo-50 border border-indigo-100 px-4 py-3 space-y-1">
+                <p id="presentPronunciationText" class="text-base sm:text-lg font-bold text-indigo-900"></p>
+                <p id="presentHiraganaText" class="text-xs sm:text-sm text-slate-500"></p>
+            </div>
+            <div class="flex items-center justify-center gap-3 pt-1">
+                <button id="presentSpeakBtn" type="button" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-md transition cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+                    </svg>
+                    <span>일본어 발음 듣기</span>
+                </button>
+                <button id="presentCopyBtn" type="button" class="px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition cursor-pointer">
+                    문장 복사
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- 번역 기록 슬라이드 드로어 -->
     <div id="historyOverlay" aria-hidden="true" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex justify-end">
@@ -326,7 +411,7 @@
             'use strict';
 
             // =========================================================================
-            // 1. 상수 및 사전 데이터 정의
+            // 1. 상수 및 실전 여행 회화집 / 사전 데이터
             // =========================================================================
             const API_KEY_STORAGE_KEY = 'ko_ja_translator_api_keys_v2';
             const WORKING_MODEL_STORAGE_KEY = 'ko_ja_translator_working_model_v1';
@@ -335,7 +420,6 @@
             const CACHE_MAX_ENTRIES = 150;
             const HISTORY_MAX_ENTRIES = 50;
 
-            // 무료 일일 할당량 최적화 모델 순서 (Gemini 2.5 -> Gemma 3 14,400회 풀)
             const TRANSLATION_MODELS = [
                 'gemini-2.5-flash-lite',
                 'gemini-2.5-flash',
@@ -343,471 +427,158 @@
                 'gemma-3-4b-it'
             ];
 
-            // API 키 소모 없이 즉시 응답하는 실전 여행 상황별 사전 (공항·교통·호텔·식당·쇼핑·편의점·문제상황)
+            // 7대 실전 여행 회화 데이터베이스 (구문 · 히라가나 · 한국어 발음 · 뜻 · 현지 팁)
+            const PHRASEBOOK_CATEGORIES = [
+                { id: 'all', label: '전체 보기' },
+                { id: 'restaurant', label: '🍽️ 식당·카페' },
+                { id: 'transit', label: '🚃 교통·길찾기' },
+                { id: 'convenience', label: '🏪 편의점·결제' },
+                { id: 'shopping', label: '🛍️ 쇼핑·구매' },
+                { id: 'hotel', label: '🏨 호텔·숙박' },
+                { id: 'airport', label: '✈️ 공항·관광·소통' },
+                { id: 'emergency', label: '🚨 긴급·문제상황' }
+            ];
+
+            const PHRASEBOOK_ITEMS = [
+                // 1. 식당·카페
+                { cat: 'restaurant', tag: '입장', ja: '二人です。', hira: 'ふたりです。', pron: '후타리데스.', ko: '두 명입니다. (1명: 히토리데스 / 3명: 산닌데스 / 4명: 요닌데스)', tip: '입구에서 손가락으로 인원을 표시하며 말하면 자리로 안내해 줍니다.' },
+                { cat: 'restaurant', tag: '자리 확인', ja: '2名ですが、今席は空いていますか？', hira: 'にめいですが、いませきはあいていますか？', pron: '니메이데스가, 이마 세키와 아이테 이마스카?', ko: '두 명인데 지금 자리 있나요?' },
+                { cat: 'restaurant', tag: '메뉴 요청', ja: 'メニューをお願いします。', hira: 'めにゅーをおねがいします。', pron: '메뉴-오 오네가이시마스.', ko: '메뉴판 부탁합니다.' },
+                { cat: 'restaurant', tag: '영어 메뉴', ja: '英語のメニューはありますか？', hira: 'えいごのめにゅーはありますか？', pron: '에이고노 메뉴-와 아리마스카?', ko: '영어 메뉴판 있어요? (한국어 메뉴: 칸코쿠고노 메뉴-)' },
+                { cat: 'restaurant', tag: '추천 문의', ja: 'おすすめは何ですか？', hira: 'おすすめはなんですか？', pron: '오스스메와 난데스카?', ko: '추천 메뉴는 무엇인가요?' },
+                { cat: 'restaurant', tag: '주문하기', ja: 'すみません、これをお願いします。', hira: 'すみません、これをおねがいします。', pron: '스미마센, 코레오 오네가이시마스.', ko: '저기요, 이걸로 부탁합니다. (메뉴를 가리키며 주문할 때 만능 표현)' },
+                { cat: 'restaurant', tag: '밥 양(적게)', ja: 'ご飯は少なめでお願いします。', hira: 'ごはんはすくなめでおねがいします。', pron: '고항와 스쿠나메데 오네가이시마스.', ko: '밥은 적게 부탁드려요.', tip: '점원이 "ご飯の量はどうしますか？(밥 양 어떻게 할까요?)"라고 물을 때 답하세요.' },
+                { cat: 'restaurant', tag: '밥 양(보통/곱빼기)', ja: '普通でお願いします。 / 大盛りでお願いします。', hira: 'ふつうでおねがいします。 / おおもりでおねがいします。', pron: '후츠-데 오네가이시마스. / 오오모리데 오네가이시마스.', ko: '보통으로 부탁드려요. / 곱빼기로 부탁드려요.' },
+                { cat: 'restaurant', tag: '물 요청', ja: 'お水（お冷や）をお願いします。', hira: 'おみず（おひや）をおねがいします。', pron: '오미즈(오히야)오 오네가이시마스.', ko: '물(찬물) 부탁합니다.' },
+                { cat: 'restaurant', tag: '식기 요청', ja: '取り皿とお箸をお願いします。', hira: 'とりざらとおはしをおねがいします。', pron: '토리자라토 오하시오 오네가이시마스.', ko: '앞접시와 젓가락 부탁합니다. (냅킨: 나푸킨)' },
+                { cat: 'restaurant', tag: '맵기 조절', ja: '辛くしないでください。', hira: 'からくしないでください。', pron: '카라쿠 시나이데 쿠다사이.', ko: '맵지 않게 해주세요.' },
+                { cat: 'restaurant', tag: '알레르기·제외', ja: 'アレルギーがあります。これは入っていますか？', hira: 'あれるぎーがあります。これははいっていますか？', pron: '아레루기-가 아리마스. 코레와 하잇테이마스카?', ko: '알레르기가 있어요. 이것이 들어 있나요?', tip: '특정 재료 빼달라고 할 때는 "入れないでください (이레나이데 쿠다사이)"' },
+                { cat: 'restaurant', tag: '식재료 불가', ja: '豚肉（海鮮）は食べられません。', hira: 'ぶたにく（かいせん）はたべられません。', pron: '부타니쿠(카이센)와 타베라레마셍.', ko: '돼지고기(해산물)는 못 먹어요.' },
+                { cat: 'restaurant', tag: '포장 요청', ja: '持ち帰りでお願いします。', hira: 'もちかえりでおねがいします。', pron: '모치카에리데 오네가이시마스.', ko: '포장으로 부탁합니다. (포장 가능 여부: 持ち帰りできますか？)' },
+                { cat: 'restaurant', tag: '식전·식후 인사', ja: 'いただきます。 / ごちそうさまでした。', hira: 'いただきます。 / ごちそうさまでした。', pron: '이타다키마스. / 고치소-사마데시타.', ko: '잘 먹겠습니다. / 잘 먹었습니다. (나갈 때 직원에게 인사)' },
+                { cat: 'restaurant', tag: '계산 요청', ja: 'すみません、お会計お願いします。', hira: 'すみません、おかいけいおねがいします。', pron: '스미마센, 오카이케이 오네가이시마스.', ko: '실례합니다, 계산 부탁합니다.', tip: '일본에서는 계산을 "회계(お会計)"라고 부르며, 구어체에선 조사 を를 생략합니다.' },
+                { cat: 'restaurant', tag: '계산 위치', ja: 'お会計はどこですか？ / ここで払いますか？', hira: 'おかいけいはどこですか？ / ここではらいますか？', pron: '오카이케이와 도코데스카? / 코코데 하라이마스카?', ko: '계산은 어디에서 하나요? / 여기에서 계산하나요? (계산대 위치: レジはどこですか？)' },
+                { cat: 'restaurant', tag: '더치페이', ja: '別々に払えますか？', hira: 'べつべつにはらえますか？', pron: '베츠베츠니 하라에마스카?', ko: '따로 계산할 수 있나요?' },
+
+                // 2. 교통·길찾기
+                { cat: 'transit', tag: '행선지 확인', ja: 'この電車は難波駅に行きますか？', hira: 'このでんしゃはなんばえきにいきますか？', pron: '코노 덴샤와 난바에키니 이키마스카?', ko: '이 전철은 난바역에 가나요?', tip: '종착역(〜行き)이 아니어도 해당 역을 경유해 가는지 확인할 때 가장 정확한 표현입니다.' },
+                { cat: 'transit', tag: '역 위치 묻기', ja: '〇〇駅はどこですか？', hira: '〇〇えきはどこですか？', pron: '〇〇에키와 도코데스카?', ko: '〇〇역은 어디예요?' },
+                { cat: 'transit', tag: '환승 문의', ja: 'どこで乗り換えますか？', hira: 'どこでのりかえますか？', pron: '도코데 노리카에마스카?', ko: '어디서 갈아타나요?' },
+                { cat: 'transit', tag: '매표소·표 구매', ja: '切符売り場はどこですか？ / 切符を買いたいです。', hira: 'きっぷうりばはどこですか？ / きっぷをかいたいです。', pron: '킵뿌우리바와 도코데스카? / 킵뿌오 카이타이데스.', ko: '매표소는 어디입니까? / 표를 사고 싶어요.' },
+                { cat: 'transit', tag: '구간 승차권', ja: '〇〇までの切符をください。', hira: '〇〇までのきっぷをください。', pron: '〇〇마데노 킵뿌오 쿠다사이.', ko: '〇〇까지 가는 표를 주세요.' },
+                { cat: 'transit', tag: '현재역·다음역', ja: 'ここは何駅ですか？ / 次は何駅ですか？', hira: 'ここはなにえきですか？ / つぎはなにえきですか？', pron: '코코와 나니에키데스카? / 츠기와 나니에키데스카?', ko: '여기는 무슨 역이죠? / 다음 역은 무슨 역인가요?' },
+                { cat: 'transit', tag: '하차 의사', ja: 'ここで降ります。 / 降ります。', hira: 'ここでおおります。 / おります。', pron: '코코데 오리마스. / 오리마스.', ko: '여기서 내릴게요. / 내려요. (혼잡한 전철에서 내릴 때)' },
+                { cat: 'transit', tag: '승강장 찾기', ja: 'タクシー乗り場（バス乗り場）はどこですか？', hira: 'たくしーのりば（ばすのりば）はどこですか？', pron: '타쿠시-노리바(바스노리바)와 도코데스카?', ko: '택시 승강장(버스 정류장)은 어디죠?' },
+                { cat: 'transit', tag: '택시 목적지', ja: 'ここまでお願いします。 / ここに行ってください。', hira: 'ここまでおねがいします。 / ここにいってください。', pron: '코코마데 오네가이시마스. / 코코니 잇테 쿠다사이.', ko: '여기까지 부탁합니다. / 여기로 가 주세요. (지도나 주소를 보여주며)' },
+                { cat: 'transit', tag: '지도 부탁', ja: '地図を描いてもらえますか？', hira: 'ちずをかいてもらえますか？', pron: '치즈오 카이테 모라에마스카?', ko: '지도를 그려주실 수 있나요?' },
+
+                // 3. 편의점·결제
+                { cat: 'convenience', tag: '봉투 거절', ja: '袋はいりません。', hira: 'ふくろはいりません。', pron: '후쿠로와 이리마셍.', ko: '봉투는 필요 없어요. (봉투 필요 시: 袋をお願いします)' },
+                { cat: 'convenience', tag: '영수증만 요청', ja: '袋はいりません、レシートだけください。', hira: 'ふくろはいりません、れしーとだけください。', pron: '후쿠로와 이리마셍, 레시토다케 쿠다사이.', ko: '봉투는 필요 없고 영수증만 주세요.' },
+                { cat: 'convenience', tag: '도시락 데우기', ja: '温めてもらえますか？', hira: 'あたためてもらえますか？', pron: '아타타메테 모라에마스카?', ko: '데워 주실 수 있나요?', tip: '점원이 먼저 "温めますか？(아타타메마스카? / 데워 드릴까요?)"라고 묻기도 합니다.' },
+                { cat: 'convenience', tag: '점원 질문 해석', ja: 'お箸はお付けしますか？ / ポイントカードはお持ちですか？', hira: 'おはしはおつけしますか？ / ぽいんとかーどはおもちですか？', pron: '오하시와 오츠케시마스카? / 포인토 카-도와 오모치데스카?', ko: '[점원] 젓가락 넣어 드릴까요? / 포인트 카드 있으신가요? (없을 땐: 大丈夫です)' },
+                { cat: 'convenience', tag: '카드 결제', ja: 'カードでお願いします。 / カードは使えますか？', hira: 'かーどでおねがいします。 / かーどはつかえますか？', pron: '카-도데 오네가이시마스. / 카아도와 츠카에마스카?', ko: '카드로 부탁합니다. / 카드 사용할 수 있나요?' },
+                { cat: 'convenience', tag: '현금 확인', ja: '現金だけですか？', hira: 'げんきんだけですか？', pron: '겐킨다케데스카?', ko: '현금만 가능한가요?' },
+                { cat: 'convenience', tag: '가벼운 사양', ja: '大丈夫です。', hira: 'だいじょうぶです。', pron: '다이죠-부데스.', ko: '괜찮아요. (포인트 카드·영수증·봉투 등을 정중히 사양할 때)' },
+
+                // 4. 쇼핑·구매
+                { cat: 'shopping', tag: '가격 묻기', ja: 'これはいくらですか？ / 全部でいくらですか？', hira: 'これはいくらですか？ / ぜんぶでいくらですか？', pron: '코레와 이쿠라데스카? / 젠부데 이쿠라데스카?', ko: '이건 얼마예요? / 다 해서 얼마죠?' },
+                { cat: 'shopping', tag: '구매하기', ja: 'これください。 / これをください。', hira: 'これください。 / これをください。', pron: '코레 쿠다사이. / 코레오 쿠다사이.', ko: '이거 주세요.' },
+                { cat: 'shopping', tag: '쇼케이스 상품', ja: 'これを見せてください。', hira: 'これをみせてください。', pron: '코레오 미세테 쿠다사이.', ko: '이걸 보여주세요. (진열장 안 물건을 꺼내 보고 싶을 때)' },
+                { cat: 'shopping', tag: '시착 문의', ja: '試着してもいいですか？', hira: 'しちゃくしてもいいですか？', pron: '시챠쿠시테모 이이데스카?', ko: '입어봐도 돼요?' },
+                { cat: 'shopping', tag: '사이즈·색상', ja: '大きいサイズはありますか？ / 他の色はありますか？', hira: 'おおきいさいずはありますか？ / ほかのいろはありますか？', pron: '오-키이 사이즈와 아리마스카? / 호카노 이로와 아리마스카?', ko: '큰 사이즈 있나요? / 다른 색 있나요?' },
+                { cat: 'shopping', tag: '면세(택스프리)', ja: 'これは免税になりますか？', hira: 'これはめんぜいになりますか？', pron: '코레와 멘제이니 나리마스카?', ko: '이거 면세(택스프리) 되나요?' },
+
+                // 5. 호텔·숙박
+                { cat: 'hotel', tag: '체크인·아웃', ja: 'チェックインをお願いします。', hira: 'ちぇっくいんをおねがいします。', pron: '체크인오 오네가이시마스.', ko: '체크인 부탁합니다. (체크아웃: チェックアウトをお願いします)' },
+                { cat: 'hotel', tag: '예약자 확인', ja: '予約した〇〇です。', hira: 'よやくした〇〇です。', pron: '요야쿠시타 〇〇데스.', ko: '예약한 〇〇입니다.' },
+                { cat: 'hotel', tag: '짐 보관', ja: 'チェックイン前に荷物を預かってもらえますか？', hira: 'ちぇっくいんまえににもつをあずかってもらえますか？', pron: '체크인 마에니 니모츠오 아즈캇테 모라에마스카?', ko: '체크인 전에 짐을 맡아줄 수 있나요? (간단히: 荷物を預けられますか？)' },
+                { cat: 'hotel', tag: '와이파이·조식', ja: 'Wi-Fiはありますか？ / 朝食はありますか？', hira: 'わいふぁいはありますか？ / ちょうしょくはありますか？', pron: '와이파이와 아리마스카? / 초-쇼쿠와 아리마스카?', ko: '와이파이 있나요? / 조식 있나요?' },
+                { cat: 'hotel', tag: '체크아웃 연장', ja: 'チェックアウトを延ばせますか？', hira: 'ちぇっくあうとをのばせますか？', pron: '체크아우토오 노바세마스카?', ko: '체크아웃을 연장할 수 있나요?' },
+                { cat: 'hotel', tag: '대욕장·노천탕', ja: '大浴場（露天風呂）はどこですか？', hira: 'だいよくじょう（ろてんぶろ）はどこですか？', pron: '다이요쿠조-(로텐부로)와 도코데스카?', ko: '대욕장(노천탕)은 어디인가요?' },
+                { cat: 'hotel', tag: '빈 방·요금', ja: '空いている部屋はありますか？ / これは何の料金ですか？', hira: 'あいているへやはありますか？ / これはなんのりょうきんですか？', pron: '아이테이루 헤야와 아리마스카? / 코레와 난노 료-킨데스카?', ko: '빈 방 있나요? / 이것은 무슨 요금이죠?' },
+                { cat: 'hotel', tag: '열쇠 분실', ja: '部屋に鍵を忘れました。', hira: 'へやにかぎをわすれました。', pron: '헤야니 카기오 와스레마시타.', ko: '방에 열쇠를 두고 나왔어요.' },
+
+                // 6. 공항·관광·소통
+                { cat: 'airport', tag: '위치·사물 묻기', ja: 'トイレはどこですか？ / これは何ですか？', hira: 'といれはどこですか？ / これはなんですか？', pron: '토이레와 도코데스카? / 코레와 난데스카?', ko: '화장실은 어디예요? / 이것은 뭐예요?' },
+                { cat: 'airport', tag: '정중히 말 걸기', ja: 'すみませんが、お尋ねしてもいいですか？', hira: 'すみませんが、おたずねしてもいいですか？', pron: '스미마셍가, 오타즈네시테모 이이데스카?', ko: '미안하지만 말씀 좀 여쭤봐도 될까요?' },
+                { cat: 'airport', tag: '언어 불가', ja: '日本語は話せません。 / 英語はできますか？', hira: 'にほんごははなせません。 / えいごはできますか？', pron: '니홍고와 하나세마셍. / 에이고와 데키마스카?', ko: '일본어를 할 줄 몰라요. / 영어 가능하세요?' },
+                { cat: 'airport', tag: '다시·천천히', ja: 'もう一度お願いします。 / ゆっくりお願いします。', hira: 'もういちどおねがいします。 / ゆっくりおねがいします。', pron: '모- 이치도 오네가이시마스. / 윳쿠리 오네가이시마스.', ko: '한 번 더 부탁합니다. / 천천히 부탁합니다.' },
+                { cat: 'airport', tag: '관광안내·팜플렛', ja: '観光案内所はどこですか？ / パンフレットはありますか？', hira: 'かんこうあんないじょはどこですか？ / ぱんふれっとはありますか？', pron: '칸코-안나이죠와 도코데스카? / 팜후렛또와 아리마스카?', ko: '관광안내소는 어디죠? / 팜플렛은 있습니까?' },
+                { cat: 'airport', tag: '사진 허락·부탁', ja: '写真を撮ってもいいですか？ / 写真を撮ってもらえますか？', hira: 'しゃしんをとってもいいですか？ / しゃしんをとってもらえますか？', pron: '샤신오 톳테모 이이데스카? / 샤신오 톳테 모라에마스카?', ko: '사진 찍어도 돼요? / 사진 찍어주실 수 있어요?' },
+
+                // 7. 긴급·문제상황
+                { cat: 'emergency', tag: '도움 요청', ja: '助けてください！', hira: 'たすけてください！', pron: '타스케테 쿠다사이!', ko: '도와주세요!' },
+                { cat: 'emergency', tag: '분실물', ja: 'パスポート（財布・スマホ）をなくしました。', hira: 'ぱすぽーと（さいふ・すまほ）をなくしました。', pron: '파스포-토(사이후·스마호)오 나쿠시마시타.', ko: '여권(지갑·스마트폰)을 잃어버렸어요. (단독: なくしました)' },
+                { cat: 'emergency', tag: '컨디션 난조', ja: '具合が悪いです。', hira: 'ぐあいがわるいです。', pron: '구아이가 와루이데스.', ko: '몸 상태가 안 좋아요.' },
+                { cat: 'emergency', tag: '병원 방문', ja: '病院に行きたいです。', hira: 'びょういんにいきたいです。', pron: '뵤-인니 이키타이데스.', ko: '병원에 가고 싶어요.' },
+                { cat: 'emergency', tag: '파출소(고반)', ja: '交番はどこですか？', hira: 'こうばんはどこですか？', pron: '코-반와 도코데스카?', ko: '파출소는 어디예요?', tip: '일본 길거리의 파출소(交番, 코반)는 길을 잃었거나 분실물이 생겼을 때도 가장 안전하게 도움을 받을 수 있는 곳입니다.' }
+            ];
+
+            // API 키 소모 없이 즉시 응답하는 실전 여행 사전 (PHRASEBOOK_ITEMS의 단일 문장도 자동 포함)
             const INSTANT_DICTIONARY = {
                 'ko-ja': {
-                    '어디예요?': {
-                        translated: 'どこですか？',
-                        pronunciation: '도코데스카?',
-                        hiragana: 'どこですか？'
-                    },
-                    '이것은 뭐예요?': {
-                        translated: 'これは何ですか？',
-                        pronunciation: '코레와 난데스카?',
-                        hiragana: 'これはなんですか？'
-                    },
-                    '모르겠습니다.': {
-                        translated: 'わかりません。',
-                        pronunciation: '와카리마셍.',
-                        hiragana: 'わかりません。'
-                    },
-                    '한 번 더 부탁합니다.': {
-                        translated: 'もう一度お願いします。',
-                        pronunciation: '모- 이치도 오네가이시마스.',
-                        hiragana: 'もういちどおねがいします。'
-                    },
-                    '영어 가능하세요?': {
-                        translated: '英語はできますか？',
-                        pronunciation: '에이고와 데키마스카?',
-                        hiragana: 'えいごはできますか？'
-                    },
-                    '이거예요.': {
-                        translated: 'これです。',
-                        pronunciation: '코레데스.',
-                        hiragana: 'これです。'
-                    },
-                    '어디서 갈아타나요?': {
-                        translated: 'どこで乗り換えますか？',
-                        pronunciation: '도코데 노리카에마스카?',
-                        hiragana: 'どこでのりかえますか？'
-                    },
-                    '표를 사고 싶어요.': {
-                        translated: '切符を買いたいです。',
-                        pronunciation: '킷푸오 카이타이데스.',
-                        hiragana: 'きっぷをかいたいです。'
-                    },
-                    '여기까지 부탁합니다.': {
-                        translated: 'ここまでお願いします。',
-                        pronunciation: '코코마데 오네가이시마스.',
-                        hiragana: 'ここまでおねがいします。'
-                    },
-                    '여기서 내릴게요.': {
-                        translated: 'ここで降ります。',
-                        pronunciation: '코코데 오리마스.',
-                        hiragana: 'ここでおおります。'
-                    },
-                    '체크인 부탁합니다.': {
-                        translated: 'チェックインをお願いします。',
-                        pronunciation: '체크인오 오네가이시마스.',
-                        hiragana: 'ちぇっくいんをおねがいします。'
-                    },
-                    '짐을 맡길 수 있나요?': {
-                        translated: '荷物を預けられますか？',
-                        pronunciation: '니모츠오 아즈케라레마스카?',
-                        hiragana: 'にもつをあずけられますか？'
-                    },
-                    '와이파이 있나요?': {
-                        translated: 'Wi-Fiはありますか？',
-                        pronunciation: '와이파이와 아리마스카?',
-                        hiragana: 'わいふぁいはありますか？'
-                    },
-                    '조식 있나요?': {
-                        translated: '朝食はありますか？',
-                        pronunciation: '초-쇼쿠와 아리마스카?',
-                        hiragana: 'ちょうしょくはありますか？'
-                    },
-                    '체크아웃을 연장할 수 있나요?': {
-                        translated: 'チェックアウトを延ばせますか？',
-                        pronunciation: '체크아우토오 노바세마스카?',
-                        hiragana: 'ちぇっくあうとをのばせますか？'
-                    },
-                    '두 명입니다.': {
-                        translated: '二人です。',
-                        pronunciation: '후타리데스.',
-                        hiragana: 'ふたりです。'
-                    },
-                    '메뉴 부탁합니다.': {
-                        translated: 'メニューをお願いします。',
-                        pronunciation: '메뉴-오 오네가이시마스.',
-                        hiragana: 'めにゅーをおねがいします。'
-                    },
-                    '추천은 뭐예요?': {
-                        translated: 'おすすめは何ですか？',
-                        pronunciation: '오스스메와 난데스카?',
-                        hiragana: 'おすすめはなんですか？'
-                    },
-                    '이걸로 부탁합니다.': {
-                        translated: 'これをお願いします。',
-                        pronunciation: '코레오 오네가이시마스.',
-                        hiragana: 'これをおねがいします。'
-                    },
-                    '물 부탁합니다.': {
-                        translated: 'お水をお願いします。',
-                        pronunciation: '오미즈오 오네가이시마스.',
-                        hiragana: 'おみずをおねがいします。'
-                    },
-                    '계산 부탁합니다.': {
-                        translated: 'お会計をお願いします。',
-                        pronunciation: '오카이케-오 오네가이시마스.',
-                        hiragana: 'おかいけいをおねがいします。'
-                    },
-                    '얼마예요?': {
-                        translated: 'いくらですか？',
-                        pronunciation: '이쿠라데스카?',
-                        hiragana: 'いくらですか？'
-                    },
-                    '이거 주세요.': {
-                        translated: 'これください。',
-                        pronunciation: '코레 쿠다사이.',
-                        hiragana: 'これください。'
-                    },
-                    '다른 색 있나요?': {
-                        translated: '他の色はありますか？',
-                        pronunciation: '호카노 이로와 아리마스카?',
-                        hiragana: 'ほかのいろはありますか？'
-                    },
-                    '큰 사이즈 있나요?': {
-                        translated: '大きいサイズはありますか？',
-                        pronunciation: '오-키이 사이즈와 아리마스카?',
-                        hiragana: 'おおきいさいずはありますか？'
-                    },
-                    '카드로 부탁합니다.': {
-                        translated: 'カードでお願いします。',
-                        pronunciation: '카-도데 오네가이시마스.',
-                        hiragana: 'かーどでおねがいします。'
-                    },
-                    '괜찮아요.': {
-                        translated: '大丈夫です。',
-                        pronunciation: '다이죠-부데스.',
-                        hiragana: 'だいじょうぶです。'
-                    },
-                    '이 열차는 난바역으로 가는 열차가 맞나요?': {
-                        translated: 'この電車は難波駅に行きますか？',
-                        pronunciation: '코노 덴샤와 난바에키니 이키마스카?',
-                        hiragana: 'このでんしゃはなんばえきにいきますか？'
-                    },
-                    '두 명인데 지금 자리 있나요?': {
-                        translated: '2名ですが、今席は空いていますか？',
-                        pronunciation: '니메이데스가, 이마 세키와 아이테 이마스카?',
-                        hiragana: 'にめいですが、いませきはあいていますか？'
-                    },
-                    '봉투는 필요 없고 영수증만 주세요.': {
-                        translated: '袋はいりません、レシートだけください。',
-                        pronunciation: '후쿠로와 이리마센, 레시토다케 쿠다사이.',
-                        hiragana: 'ふくろはいりません、れしーとだけください。'
-                    },
-                    '이거 면세(택스프리) 되나요?': {
-                        translated: 'これは免税になりますか？',
-                        pronunciation: '코레와 멘제이니 나리마스카?',
-                        hiragana: 'これはめんぜいになりますか？'
-                    },
-                    '카드 결제 되나요?': {
-                        translated: 'カードで払えますか？',
-                        pronunciation: '카도데 하라에마스카?',
-                        hiragana: 'かーどではらえますか？'
-                    },
-                    '계산서 좀 부탁드립니다.': {
-                        translated: 'すみません、お会計お願いします。',
-                        pronunciation: '스미마센, 오카이케이 오네가이시마스.',
-                        hiragana: 'すみません、おかいけいおねがいします。'
-                    },
-                    '계산할게요.': {
-                        translated: 'すみません、お会計お願いします。',
-                        pronunciation: '스미마센, 오카이케이 오네가이시마스.',
-                        hiragana: 'すみません、おかいけいおねがいします。'
-                    },
-                    '계산은 어디에서 하나요?': {
-                        translated: 'お会計はどこですか？',
-                        pronunciation: '오카이케이와 도코데스카?',
-                        hiragana: 'おかいけいはどこですか？'
-                    },
-                    '계산대가 어디인가요?': {
-                        translated: 'レジはどこですか？',
-                        pronunciation: '레지와 도코데스카?',
-                        hiragana: 'れじはどこですか？'
-                    },
-                    '여기에서 계산하나요?': {
-                        translated: 'ここで払いますか？',
-                        pronunciation: '코코데 하라이마스카?',
-                        hiragana: 'ここではらいますか？'
-                    },
-                    '카드를 사용할 수 있나요?': {
-                        translated: 'カードは使えますか？',
-                        pronunciation: '카아도와 츠카에마스카?',
-                        hiragana: 'かーどはつかえますか？'
-                    },
-                    '현금만 가능한가요?': {
-                        translated: '現金だけですか？',
-                        pronunciation: '겐킨다케데스카?',
-                        hiragana: 'げんきんだけですか？'
-                    },
-                    '따로 계산할 수 있나요?': {
-                        translated: '別々に払えますか？',
-                        pronunciation: '베츠베츠니 하라에마스카?',
-                        hiragana: 'べつべつにはらえますか？'
-                    },
-                    '추천은 무엇인가요?': {
-                        translated: 'おすすめは何ですか？',
-                        pronunciation: '오스스메와 난데스카?',
-                        hiragana: 'おすすめはなんですか？'
-                    },
-                    '포장으로 부탁합니다.': {
-                        translated: '持ち帰りでお願いします。',
-                        pronunciation: '모치카에리데 오네가이시마스.',
-                        hiragana: 'もちかえりでおねがいします。'
-                    },
-                    '얼마인가요?': {
-                        translated: 'いくらですか？',
-                        pronunciation: '이쿠라데스카?',
-                        hiragana: 'いくらですか？'
-                    },
-                    '한 번 더 말씀해 주시겠어요?': {
-                        translated: 'もう一度お願いします。',
-                        pronunciation: '모우 이치도 오네가이시마스.',
-                        hiragana: 'もういちどおねがいします。'
-                    },
-                    '미안하지만 말씀 좀 여쭤봐도 될까요?': {
-                        translated: 'すみませんが、お尋ねしてもいいですか？',
-                        pronunciation: '스미마셍가, 오타즈네시테모 이이데스카?',
-                        hiragana: 'すみませんが、おたずねしてもいいですか？'
-                    },
-                    '일본어를 할 줄 몰라요.': {
-                        translated: '日本語は話せません。',
-                        pronunciation: '니홍고와 하나세마셍.',
-                        hiragana: 'にほんごははなせません。'
-                    },
-                    '천천히 부탁합니다.': {
-                        translated: 'ゆっくりお願いします。',
-                        pronunciation: '윳쿠리 오네가이시마스.',
-                        hiragana: 'ゆっくりおねがいします。'
-                    },
-                    '빈 방 있나요?': {
-                        translated: '空いている部屋はありますか？',
-                        pronunciation: '아이테이루 헤야와 아리마스카?',
-                        hiragana: 'あいているへやはありますか？'
-                    },
-                    '이것은 무슨 요금이죠?': {
-                        translated: 'これは何の料金ですか？',
-                        pronunciation: '코레와 난노 료-킨데스카?',
-                        hiragana: 'これはなんのりょうきんですか？'
-                    },
-                    '대욕장은 어디인가요?': {
-                        translated: '大浴場はどこですか？',
-                        pronunciation: '다이요쿠조-와 도코데스카?',
-                        hiragana: 'だいよくじょうはどこですか？'
-                    },
-                    '체크인 전에 짐을 맡아줄 수 있나요?': {
-                        translated: 'チェックイン前に荷物を預かってもらえますか？',
-                        pronunciation: '첵쿠인 마에니 니모츠오 아즈캇테 모라에마스카?',
-                        hiragana: 'ちぇっくいんまえににもつをあずかってもらえますか？'
-                    },
-                    '방에 열쇠를 두고 나왔어요.': {
-                        translated: '部屋に鍵を忘れました。',
-                        pronunciation: '헤야니 카기오 와스레마시타.',
-                        hiragana: 'へやにかぎをわすれました。'
-                    },
-                    '메뉴판 주세요.': {
-                        translated: 'メニューをください。',
-                        pronunciation: '메뉴-오 쿠다사이.',
-                        hiragana: 'めにゅーをください。'
-                    },
-                    '영어 메뉴판 있어요?': {
-                        translated: '英語のメニューはありますか？',
-                        pronunciation: '에이고노 메뉴-와 아리마스카?',
-                        hiragana: 'えいごのめにゅーはありますか？'
-                    },
-                    '찬물 받을 수 있나요?': {
-                        translated: 'お冷やをもらえますか？',
-                        pronunciation: '오히야오 모라에마스카?',
-                        hiragana: 'おひやをもらえますか？'
-                    },
-                    '화장실은 어디입니까?': {
-                        translated: 'トイレはどこですか？',
-                        pronunciation: '토이레와 도코데스카?',
-                        hiragana: 'といれはどこですか？'
-                    },
-                    '잘 먹었습니다.': {
-                        translated: 'ごちそうさまでした。',
-                        pronunciation: '고치소-사마데시타.',
-                        hiragana: 'ごちそうさまでした。'
-                    },
-                    '매표소는 어디입니까?': {
-                        translated: '切符売り場はどこですか？',
-                        pronunciation: '킵뿌우리바와 도코데스카?',
-                        hiragana: 'きっぷうりばはどこですか？'
-                    },
-                    '여기는 무슨 역이죠?': {
-                        translated: 'ここは何駅ですか？',
-                        pronunciation: '코코와 나니에키데스카?',
-                        hiragana: 'ここはなにえきですか？'
-                    },
-                    '다음 역은 무슨 역인가요?': {
-                        translated: '次は何駅ですか？',
-                        pronunciation: '츠기와 나니에키데스카?',
-                        hiragana: 'つぎはなにえきですか？'
-                    },
-                    '내려요.': {
-                        translated: '降ります。',
-                        pronunciation: '오리마스.',
-                        hiragana: 'おります。'
-                    },
-                    '관광안내소는 어디죠?': {
-                        translated: '観光案内所はどこですか？',
-                        pronunciation: '칸코-안나이죠와 도코데스카?',
-                        hiragana: 'かんこうあんないじょはどこですか？'
-                    },
-                    '사진 찍어도 돼요?': {
-                        translated: '写真を撮ってもいいですか？',
-                        pronunciation: '샤신오 톳테모 이이데스카?',
-                        hiragana: 'しゃしんをとってもいいですか？'
-                    },
-                    '사진 찍어주실 수 있어요?': {
-                        translated: '写真を撮ってもらえますか？',
-                        pronunciation: '샤신오 톳테 모라에마스카?',
-                        hiragana: 'しゃしんをとってもらえますか？'
-                    },
-                    '택시 승강장은 어디죠?': {
-                        translated: 'タクシー乗り場はどこですか？',
-                        pronunciation: '타쿠시-노리바와 도코데스카?',
-                        hiragana: 'たくしーのりばはどこですか？'
-                    },
-                    '여기로 가 주세요.': {
-                        translated: 'ここに行ってください。',
-                        pronunciation: '코코니 잇테 쿠다사이.',
-                        hiragana: 'ここにいってください。'
-                    },
-                    '이걸 보여주세요.': {
-                        translated: 'これを見せてください。',
-                        pronunciation: '코레오 미세테 쿠다사이.',
-                        hiragana: 'これをみせてください。'
-                    },
-                    '입어봐도 돼요?': {
-                        translated: '試着してもいいですか？',
-                        pronunciation: '시챠쿠시테모 이이데스카?',
-                        hiragana: 'しちゃくしてもいいですか？'
-                    },
-                    '다 해서 얼마죠?': {
-                        translated: '全部でいくらですか？',
-                        pronunciation: '젠부데 이쿠라데스카?',
-                        hiragana: 'ぜんぶでいくらですか？'
-                    },
-                    '밥은 적게 주세요.': {
-                        translated: 'ご飯は少なめでお願いします。',
-                        pronunciation: '고항와 스쿠나메데 오네가이시마스.',
-                        hiragana: 'ごはんはすくなめでおねがいします。'
-                    },
-                    '적게 부탁드려요.': {
-                        translated: '少なめでお願いします。',
-                        pronunciation: '스쿠나메데 오네가이시마스.',
-                        hiragana: 'すくなめでおねがいします。'
-                    },
-                    '보통으로 부탁드려요.': {
-                        translated: '普通でお願いします。',
-                        pronunciation: '후츠-데 오네가이시마스.',
-                        hiragana: 'ふつうでおねがいします。'
-                    },
-                    '곱빼기로 부탁드려요.': {
-                        translated: '大盛りでお願いします。',
-                        pronunciation: '오오모리데 오네가이시마스.',
-                        hiragana: 'おおもりでおねがいします。'
-                    },
-                    '앞접시 부탁합니다.': {
-                        translated: '取り皿をお願いします。',
-                        pronunciation: '토리자라오 오네가이시마스.',
-                        hiragana: 'とりざらをおねがいします。'
-                    },
-                    '젓가락 부탁합니다.': {
-                        translated: 'お箸をお願いします。',
-                        pronunciation: '오하시오 오네가이시마스.',
-                        hiragana: 'おはしをおねがいします。'
-                    },
-                    '냅킨 부탁합니다.': {
-                        translated: 'ナプキンをお願いします。',
-                        pronunciation: '나푸킨오 오네가이시마스.',
-                        hiragana: 'なぷきんをおねがいします。'
-                    },
-                    '맵지 않게 해주세요.': {
-                        translated: '辛くしないでください。',
-                        pronunciation: '카라쿠 시나이데 쿠다사이.',
-                        hiragana: 'からくしないでください。'
-                    },
-                    '포장 가능해요?': {
-                        translated: '持ち帰りできますか？',
-                        pronunciation: '모치카에리 데키마스카?',
-                        hiragana: 'もちかえりできますか？'
-                    },
-                    '알레르기가 있어요.': {
-                        translated: 'アレルギーがあります。',
-                        pronunciation: '아레루기-가 아리마스.',
-                        hiragana: 'あれるぎーがあります。'
-                    },
-                    '이것은 못 먹어요.': {
-                        translated: 'これは食べられません。',
-                        pronunciation: '코레와 타베라레마셍.',
-                        hiragana: 'これはたべられません。'
-                    },
-                    '이것이 들어 있나요?': {
-                        translated: 'これは入っていますか？',
-                        pronunciation: '코레와 하잇테이마스카?',
-                        hiragana: 'これははいっていますか？'
-                    },
-                    '넣지 말아주세요.': {
-                        translated: '入れないでください。',
-                        pronunciation: '이레나이데 쿠다사이.',
-                        hiragana: 'いれないでください。'
-                    },
-                    '돼지고기는 못 먹어요.': {
-                        translated: '豚肉は食べられません。',
-                        pronunciation: '부타니쿠와 타베라레마셍.',
-                        hiragana: 'ぶたにくはたべられません。'
-                    },
-                    '해산물은 못 먹어요.': {
-                        translated: '海鮮は食べられません。',
-                        pronunciation: '카이센와 타베라레마셍.',
-                        hiragana: 'かいせんはたべられません。'
-                    }
+                    '어디예요?': { translated: 'どこですか？', pronunciation: '도코데스카?', hiragana: 'どこですか？' },
+                    '이것은 뭐예요?': { translated: 'これは何ですか？', pronunciation: '코레와 난데스카?', hiragana: 'これはなんですか？' },
+                    '모르겠습니다.': { translated: 'わかりません。', pronunciation: '와카리마셍.', hiragana: 'わかりません。' },
+                    '한 번 더 부탁합니다.': { translated: 'もう一度お願いします。', pronunciation: '모- 이치도 오네가이시마스.', hiragana: 'もういちどおねがいします。' },
+                    '영어 가능하세요?': { translated: '英語はできますか？', pronunciation: '에이고와 데키마스카?', hiragana: 'えいごはできますか？' },
+                    '이거예요.': { translated: 'これです。', pronunciation: '코레데스.', hiragana: 'これです。' },
+                    '어디서 갈아타나요?': { translated: 'どこで乗り換えますか？', pronunciation: '도코데 노리카에마스카?', hiragana: 'どこでのりかえますか？' },
+                    '표를 사고 싶어요.': { translated: '切符を買いたいです。', pronunciation: '킷푸오 카이타이데스.', hiragana: 'きっぷをかいたいです。' },
+                    '여기까지 부탁합니다.': { translated: 'ここまでお願いします。', pronunciation: '코코마데 오네가이시마스.', hiragana: 'ここまでおねがいします。' },
+                    '여기서 내릴게요.': { translated: 'ここで降ります。', pronunciation: '코코데 오리마스.', hiragana: 'ここでおおります。' },
+                    '체크인 부탁합니다.': { translated: 'チェックインをお願いします。', pronunciation: '체크인오 오네가이시마스.', hiragana: 'ちぇっくいんをおねがいします。' },
+                    '짐을 맡길 수 있나요?': { translated: '荷物を預けられますか？', pronunciation: '니모츠오 아즈케라레마스카?', hiragana: 'にもつをあずけられますか？' },
+                    '와이파이 있나요?': { translated: 'Wi-Fiはありますか？', pronunciation: '와이파이와 아리마스카?', hiragana: 'わいふぁいはありますか？' },
+                    '조식 있나요?': { translated: '朝食はありますか？', pronunciation: '초-쇼쿠와 아리마스카?', hiragana: 'ちょうしょくはありますか？' },
+                    '체크아웃을 연장할 수 있나요?': { translated: 'チェックアウトを延ばせますか？', pronunciation: '체크아우토오 노바세마스카?', hiragana: 'ちぇっくあうとをのばせますか？' },
+                    '두 명입니다.': { translated: '二人です。', pronunciation: '후타리데스.', hiragana: 'ふたりです。' },
+                    '메뉴 부탁합니다.': { translated: 'メニューをお願いします。', pronunciation: '메뉴-오 오네가이시마스.', hiragana: 'めにゅーをおねがいします。' },
+                    '추천은 뭐예요?': { translated: 'おすすめは何ですか？', pronunciation: '오스스메와 난데스카?', hiragana: 'おすすめはなんですか？' },
+                    '이걸로 부탁합니다.': { translated: 'これをお願いします。', pronunciation: '코레오 오네가이시마스.', hiragana: 'これをおねがいします。' },
+                    '물 부탁합니다.': { translated: 'お水をお願いします。', pronunciation: '오미즈오 오네가이시마스.', hiragana: 'おみずをおねがいします。' },
+                    '계산 부탁합니다.': { translated: 'お会計をお願いします。', pronunciation: '오카이케-오 오네가이시마스.', hiragana: 'おかいけいをおねがいします。' },
+                    '계산 부탁드립니다.': { translated: 'すみません、お会計お願いします。', pronunciation: '스미마센, 오카이케이 오네가이시마스.', hiragana: 'すみません、おかいけいおねがいします。' },
+                    '얼마예요?': { translated: 'いくらですか？', pronunciation: '이쿠라데스카?', hiragana: 'いくらですか？' },
+                    '이거 주세요.': { translated: 'これください。', pronunciation: '코레 쿠다사이.', hiragana: 'これください。' },
+                    '다른 색 있나요?': { translated: '他の色はありますか？', pronunciation: '호카노 이로와 아리마스카?', hiragana: 'ほかのいろはありますか？' },
+                    '큰 사이즈 있나요?': { translated: '大きいサイズはありますか？', pronunciation: '오-키이 사이즈와 아리마스카?', hiragana: 'おおきいさいずはありますか？' },
+                    '카드로 부탁합니다.': { translated: 'カードでお願いします。', pronunciation: '카-도데 오네가이시마스.', hiragana: 'かーどでおねがいします。' },
+                    '괜찮아요.': { translated: '大丈夫です。', pronunciation: '다이죠-부데스.', hiragana: 'だいじょうぶです。' },
+                    '이 열차는 난바역으로 가는 열차가 맞나요?': { translated: 'この電車は難波駅に行きますか？', pronunciation: '코노 덴샤와 난바에키니 이키마스카?', hiragana: 'このでんしゃはなんばえきにいきますか？' },
+                    '두 명인데 지금 자리 있나요?': { translated: '2名ですが、今席は空いていますか？', pronunciation: '니메이데스가, 이마 세키와 아이테 이마스카?', hiragana: 'にめいですが、いませきはあいていますか？' },
+                    '봉투는 필요 없고 영수증만 주세요.': { translated: '袋はいりません、レシートだけください。', pronunciation: '후쿠로와 이리마센, 레시토다케 쿠다사이.', hiragana: 'ふくろはいりません、れしーとだけください。' },
+                    '이거 면세(택스프리) 되나요?': { translated: 'これは免税になりますか？', pronunciation: '코레와 멘제이니 나리마스카?', hiragana: 'これはめんぜいになりますか？' },
+                    '도와주세요.': { translated: '助けてください。', pronunciation: '타스케테 쿠다사이.', hiragana: 'たすけてください。' },
+                    '잃어버렸어요.': { translated: 'なくしました。', pronunciation: '나쿠시마시타.', hiragana: 'なくしました。' },
+                    '몸 상태가 안 좋아요.': { translated: '具合が悪いです。', pronunciation: '구아이가 와루이데스.', hiragana: 'ぐあいがわるいです。' },
+                    '병원에 가고 싶어요.': { translated: '病院に行きたいです。', pronunciation: '뵤-인니 이키타이데스.', hiragana: 'びょういんにいきたいです。' },
+                    '파출소는 어디예요?': { translated: '交番はどこですか？', pronunciation: '코-반와 도코데스카?', hiragana: 'こうばんはどこですか？' },
+                    '천천히 부탁합니다.': { translated: 'ゆっくりお願いします。', pronunciation: '윳쿠리 오네가이시마스.', hiragana: 'ゆっくりおねがいします。' },
+                    '적게 부탁드려요.': { translated: '少なめでお願いします。', pronunciation: '스쿠나메데 오네가이시마스.', hiragana: 'すくなめでおねがいします。' },
+                    '보통으로 부탁드려요.': { translated: '普通でお願いします。', pronunciation: '후츠-데 오네가이시마스.', hiragana: 'ふつうでおねがいします。' },
+                    '앞접시 부탁합니다.': { translated: '取り皿をお願いします。', pronunciation: '토리자라오 오네가이시마스.', hiragana: 'とりざらをおねがいします。' },
+                    '젓가락 부탁합니다.': { translated: 'お箸をお願いします。', pronunciation: '오하시오 오네가이시마스.', hiragana: 'おはしをおねがいします。' },
+                    '냅킨 부탁합니다.': { translated: 'ナプキンをお願いします。', pronunciation: '나푸킨오 오네가이시마스.', hiragana: 'なぷきんをおねがいします。' },
+                    '맵지 않게 해주세요.': { translated: '辛くしないでください。', pronunciation: '카라쿠 시나이데 쿠다사이.', hiragana: 'からくしないでください。' },
+                    '포장 가능해요?': { translated: '持ち帰りできますか？', pronunciation: '모치카에리 데키마스카?', hiragana: 'もちかえりできますか？' },
+                    '알레르기가 있어요.': { translated: 'アレルギーがあります。', pronunciation: '아레루기-가 아리마스.', hiragana: 'あれるぎーがあります。' },
+                    '이것은 못 먹어요.': { translated: 'これは食べられません。', pronunciation: '코레와 타베라레마셍.', hiragana: 'これはたべられません。' },
+                    '이것이 들어 있나요?': { translated: 'これは入っていますか？', pronunciation: '코레와 하잇테이마스카?', hiragana: 'これははいっていますか？' },
+                    '넣지 말아주세요.': { translated: '入れないでください。', pronunciation: '이레나이데 쿠다사이.', hiragana: 'いれないでください。' },
+                    '돼지고기는 못 먹어요.': { translated: '豚肉は食べられません。', pronunciation: '부타니쿠와 타베라레마셍.', hiragana: 'ぶたにくはたべられません。' },
+                    '해산물은 못 먹어요.': { translated: '海鮮は食べられません。', pronunciation: '카이센와 타베라레마셍.', hiragana: 'かいせんはたべられません。' },
+                    '따로 계산할 수 있나요?': { translated: '別々に払えますか？', pronunciation: '베츠베츠니 하라에마스카?', hiragana: 'べつべつにはらえますか？' },
+                    '포장으로 부탁합니다.': { translated: '持ち帰りでお願いします。', pronunciation: '모치카에리데 오네가이시마스.', hiragana: 'もちかえりでおねがいします。' }
                 },
                 'ja-ko': {
-                    'この電車は難波駅に行きますか？': {
-                        translated: '이 전철은 난바역에 가나요?',
-                        pronunciation: '코노 덴샤와 난바에키니 이키마스카?',
-                        hiragana: 'このでんしゃはなんばえきにいきますか？'
-                    },
-                    '温めますか？': {
-                        translated: '데워 드릴까요? (편의점 도시락 등)',
-                        pronunciation: '아타타메마스카?',
-                        hiragana: 'あたためますか？'
-                    },
-                    'お箸はお付けしますか？': {
-                        translated: '젓가락 넣어 드릴까요?',
-                        pronunciation: '오하시와 오츠케시마스카?',
-                        hiragana: 'おはしはおつけしますか？'
-                    },
-                    'ポイントカードはお持ちですか？': {
-                        translated: '포인트 카드 가지고 계신가요?',
-                        pronunciation: '포인토 카도와 오모치데스카?',
-                        hiragana: 'ぽいんとかーどはおもちですか？'
-                    },
-                    'すみません、お会計お願いします。': {
-                        translated: '저기요, 계산 부탁드립니다.',
-                        pronunciation: '스미마센, 오카이케이 오네가이시마스.',
-                        hiragana: 'すみません、おかいけいおねがいします。'
-                    },
-                    '別々に払えますか？': {
-                        translated: '따로 계산할 수 있나요?',
-                        pronunciation: '베츠베츠니 하라에마스카?',
-                        hiragana: 'べつべつにはらえますか？'
-                    },
-                    '持ち帰りでお願いします。': {
-                        translated: '포장으로 부탁합니다.',
-                        pronunciation: '모치카에리데 오네가이시마스.',
-                        hiragana: 'もちかえりでおねがいします。'
-                    },
-                    'ご飯の量はどうしますか？': {
-                        translated: '밥 양은 어떻게 해드릴까요?',
-                        pronunciation: '고항노 료-와 도-시마스카?',
-                        hiragana: 'ごはんのりょうはどうしますか？'
-                    }
+                    'この電車は難波駅に行きますか？': { translated: '이 전철은 난바역에 가나요?', pronunciation: '코노 덴샤와 난바에키니 이키마스카?', hiragana: 'このでんしゃはなんばえきにいきますか？' },
+                    '温めますか？': { translated: '데워 드릴까요? (편의점 도시락 등)', pronunciation: '아타타메마스카?', hiragana: 'あたためますか？' },
+                    'お箸はお付けしますか？': { translated: '젓가락 넣어 드릴까요?', pronunciation: '오하시와 오츠케시마스카?', hiragana: 'おはしはおつけしますか？' },
+                    'ポイントカードはお持ちですか？': { translated: '포인트 카드 가지고 계신가요?', pronunciation: '포인토 카도와 오모치데스카?', hiragana: 'ぽいんとかーどはおもちですか？' },
+                    'すみません、お会計お願いします。': { translated: '저기요, 계산 부탁드립니다.', pronunciation: '스미마센, 오카이케이 오네가이시마스.', hiragana: 'すみません、おかいけいおねがいします。' },
+                    'ご飯の量はどうしますか？': { translated: '밥 양은 어떻게 해드릴까요?', pronunciation: '고항노 료-와 도-시마스카?', hiragana: 'ごはんのりょうはどうしますか？' }
                 }
             };
 
@@ -827,7 +598,6 @@
                 ]
             };
 
-            // 일본어 50음도 데이터
             const KANA_CHART_DATA = {
                 seion: [
                     [['あ','ア','아'],['い','イ','이'],['う','ウ','우'],['え','エ','에'],['お','オ','오']],
@@ -863,7 +633,6 @@
                 ]
             };
 
-            // 내장 가나 -> 한국어 독음 변환 테이블 (무료 보조 엔진 사용 시 활용)
             const KANA_TO_KO_MAP = {
                 'きゃ':'캬','きゅ':'큐','きょ':'쿄','しゃ':'샤','しゅ':'슈','しょ':'쇼',
                 'ちゃ':'챠','ちゅ':'츄','ちょ':'쵸','にゃ':'냐','にゅ':'뉴','にょ':'뇨',
@@ -893,7 +662,7 @@
             // 2. 애플리케이션 상태 및 DOM 참조
             // =========================================================================
             const state = {
-                direction: 'ko-ja', // 'ko-ja' 또는 'ja-ko'
+                direction: 'ko-ja',
                 apiKeys: [],
                 currentKeyIndex: 0,
                 workingModel: localStorage.getItem(WORKING_MODEL_STORAGE_KEY) || '',
@@ -905,6 +674,10 @@
                 kanaScript: 'both',
                 isKanaRendered: false,
                 isHistoryRendered: false,
+                isPhrasebookRendered: false,
+                activePhraseCategory: 'all',
+                phraseSearchQuery: '',
+                presentPayload: null,
                 lastResult: null
             };
 
@@ -940,6 +713,7 @@
                 cancelTranslateBtn: document.getElementById('cancelTranslateBtn'),
 
                 translatedOutputArea: document.getElementById('translatedOutputArea'),
+                presentTargetBtn: document.getElementById('presentTargetBtn'),
                 speakTargetBtn: document.getElementById('speakTargetBtn'),
                 copyTargetBtn: document.getElementById('copyTargetBtn'),
                 pronunciationCard: document.getElementById('pronunciationCard'),
@@ -949,6 +723,23 @@
                 hiraganaReadingText: document.getElementById('hiraganaReadingText'),
                 engineStatusText: document.getElementById('engineStatusText'),
                 speechRateSelect: document.getElementById('speechRateSelect'),
+
+                openPhrasebookBtn: document.getElementById('openPhrasebookBtn'),
+                openPhrasebookBannerBtn: document.getElementById('openPhrasebookBannerBtn'),
+                phrasebookOverlay: document.getElementById('phrasebookOverlay'),
+                closePhrasebookBtn: document.getElementById('closePhrasebookBtn'),
+                phraseSearchInput: document.getElementById('phraseSearchInput'),
+                phraseCategoryTabs: document.getElementById('phraseCategoryTabs'),
+                phrasebookListContainer: document.getElementById('phrasebookListContainer'),
+
+                presentModalOverlay: document.getElementById('presentModalOverlay'),
+                closePresentModalBtn: document.getElementById('closePresentModalBtn'),
+                presentMeaningText: document.getElementById('presentMeaningText'),
+                presentJapaneseText: document.getElementById('presentJapaneseText'),
+                presentPronunciationText: document.getElementById('presentPronunciationText'),
+                presentHiraganaText: document.getElementById('presentHiraganaText'),
+                presentSpeakBtn: document.getElementById('presentSpeakBtn'),
+                presentCopyBtn: document.getElementById('presentCopyBtn'),
 
                 openHistoryBtn: document.getElementById('openHistoryBtn'),
                 historyCountBadge: document.getElementById('historyCountBadge'),
@@ -1025,7 +816,6 @@
                 window.speechSynthesis.speak(utterance);
             }
 
-            // 가타카나를 히라가나로 정규화 후 간이 한국어 독음 생성
             function katakanaToHiragana(str) {
                 return str.replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
             }
@@ -1053,7 +843,127 @@
             }
 
             // =========================================================================
-            // 4. 다중 API 키 관리 (저장, 파싱, 검증, 로테이션)
+            // 4. 직원 제시용 전체화면 카드 모달
+            // =========================================================================
+            function openPresentModal(payload) {
+                if (!payload || !payload.ja) {
+                    showToast('먼저 문장을 선택하거나 번역해 주세요.');
+                    return;
+                }
+                state.presentPayload = payload;
+                dom.presentMeaningText.textContent = payload.ko || '';
+                dom.presentJapaneseText.textContent = payload.ja || '';
+                dom.presentPronunciationText.textContent = payload.pron || '';
+                dom.presentHiraganaText.textContent = payload.hira ? `히라가나: ${payload.hira}` : '';
+                dom.presentModalOverlay.classList.remove('hidden');
+                dom.presentModalOverlay.setAttribute('aria-hidden', 'false');
+            }
+
+            function closePresentModal() {
+                dom.presentModalOverlay.classList.add('hidden');
+                dom.presentModalOverlay.setAttribute('aria-hidden', 'true');
+            }
+
+            // =========================================================================
+            // 5. 실전 여행 회화집 드로어 렌더링 및 필터링
+            // =========================================================================
+            function renderPhraseCategoryTabs() {
+                dom.phraseCategoryTabs.innerHTML = PHRASEBOOK_CATEGORIES.map(cat => {
+                    const active = state.activePhraseCategory === cat.id;
+                    const cls = active
+                        ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shrink-0 cursor-pointer transition'
+                        : 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 shrink-0 cursor-pointer transition';
+                    return `<button type="button" data-phrase-cat="${cat.id}" class="${cls}">${escapeHtml(cat.label)}</button>`;
+                }).join('');
+            }
+
+            function renderPhrasebookList() {
+                const query = state.phraseSearchQuery.trim().toLowerCase();
+                const filtered = PHRASEBOOK_ITEMS.filter(item => {
+                    const catMatch = state.activePhraseCategory === 'all' || item.cat === state.activePhraseCategory;
+                    if (!catMatch) return false;
+                    if (!query) return true;
+                    return (
+                        item.ko.toLowerCase().includes(query) ||
+                        item.ja.toLowerCase().includes(query) ||
+                        item.pron.toLowerCase().includes(query) ||
+                        item.hira.toLowerCase().includes(query) ||
+                        item.tag.toLowerCase().includes(query)
+                    );
+                });
+
+                if (filtered.length === 0) {
+                    dom.phrasebookListContainer.innerHTML = `
+                        <div class="h-48 flex flex-col items-center justify-center text-center text-slate-400 space-y-1.5">
+                            <p class="text-sm font-semibold">일치하는 실전 회화 구문이 없습니다</p>
+                            <p class="text-xs">다른 키워드로 검색하거나 메인 번역기에 직접 입력해 보세요</p>
+                        </div>
+                    `;
+                    state.isPhrasebookRendered = true;
+                    return;
+                }
+
+                dom.phrasebookListContainer.innerHTML = filtered.map((item, idx) => {
+                    const catObj = PHRASEBOOK_CATEGORIES.find(c => c.id === item.cat);
+                    const catLabel = catObj ? catObj.label : '';
+                    const tipHtml = item.tip
+                        ? `<p class="mt-2 pt-2 border-t border-slate-100 text-[11px] text-amber-700 bg-amber-50/70 rounded-lg px-2.5 py-1.5 leading-relaxed">💡 ${escapeHtml(item.tip)}</p>`
+                        : '';
+
+                    return `
+                        <div class="rounded-2xl bg-white border border-slate-200/90 hover:border-indigo-300 p-3.5 sm:p-4 shadow-2xs transition">
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600">${escapeHtml(catLabel)}</span>
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">${escapeHtml(item.tag)}</span>
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button type="button" data-pb-action="speak" data-pb-idx="${idx}" title="일본어 발음 듣기" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition cursor-pointer">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                                        <span>듣기</span>
+                                    </button>
+                                    <button type="button" data-pb-action="present" data-pb-idx="${idx}" title="직원에게 큰 화면으로 보여주기" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold text-violet-700 bg-violet-50 hover:bg-violet-100 transition cursor-pointer">
+                                        <span>크게</span>
+                                    </button>
+                                    <button type="button" data-pb-action="copy" data-pb-idx="${idx}" title="일본어 문장 복사" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <p class="text-xs sm:text-sm font-semibold text-slate-600 mb-1">${escapeHtml(item.ko)}</p>
+                            <p class="text-base sm:text-lg font-bold text-slate-900 leading-snug break-words">${escapeHtml(item.ja)}</p>
+                            <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                                <span class="text-xs sm:text-sm font-bold text-indigo-700">🔊 ${escapeHtml(item.pron)}</span>
+                                <span class="text-[11px] text-slate-400">${escapeHtml(item.hira)}</span>
+                            </div>
+                            ${tipHtml}
+                        </div>
+                    `;
+                }).join('');
+
+                // 현재 필터링된 목록을 참조할 수 있도록 저장
+                dom.phrasebookListContainer._currentFiltered = filtered;
+                state.isPhrasebookRendered = true;
+            }
+
+            function openPhrasebookDrawer() {
+                if (!state.isPhrasebookRendered) {
+                    renderPhraseCategoryTabs();
+                    renderPhrasebookList();
+                }
+                dom.phrasebookOverlay.classList.remove('hidden');
+                dom.phrasebookOverlay.setAttribute('aria-hidden', 'false');
+                document.body.classList.add('overflow-hidden');
+            }
+
+            function closePhrasebookDrawer() {
+                dom.phrasebookOverlay.classList.add('hidden');
+                dom.phrasebookOverlay.setAttribute('aria-hidden', 'true');
+                document.body.classList.remove('overflow-hidden');
+            }
+
+            // =========================================================================
+            // 6. 다중 API 키 관리 (저장, 파싱, 검증, 로테이션)
             // =========================================================================
             function parseApiKeys(rawString) {
                 if (!rawString) return [];
@@ -1158,7 +1068,7 @@
             }
 
             // =========================================================================
-            // 5. 로컬 캐시 & 번역 기록(History) 관리 (지연 렌더링 적용)
+            // 7. 로컬 캐시 & 번역 기록(History) 관리
             // =========================================================================
             function loadPersistentCache() {
                 try {
@@ -1178,9 +1088,7 @@
                 }
                 try {
                     localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(state.cache));
-                } catch (e) {
-                    // 용량 초과 무시
-                }
+                } catch (e) {}
             }
 
             function lookupInstantOrCache(direction, text) {
@@ -1207,9 +1115,7 @@
             function saveHistoryToStorage() {
                 try {
                     localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(state.historyList));
-                } catch (e) {
-                    // 무시
-                }
+                } catch (e) {}
                 syncHistoryBadge();
                 if (state.isHistoryRendered) {
                     renderHistoryList();
@@ -1220,7 +1126,6 @@
                 const trimmedSource = sourceText.trim();
                 if (!trimmedSource || !resultObj || !resultObj.translated) return;
 
-                // 동일 문장 중복 제거 후 최상단 추가
                 state.historyList = state.historyList.filter(
                     item => !(item.direction === direction && item.sourceText === trimmedSource)
                 );
@@ -1325,7 +1230,7 @@
             }
 
             // =========================================================================
-            // 6. 일본어 50음도 문자표 렌더링 (지연 렌더링 적용)
+            // 8. 일본어 50음도 문자표 렌더링
             // =========================================================================
             function renderKanaChart() {
                 const rows = KANA_CHART_DATA[state.kanaCategory] || [];
@@ -1376,7 +1281,7 @@
             }
 
             // =========================================================================
-            // 7. 언어 UI 동기화 및 결과 표시
+            // 9. 언어 UI 동기화 및 결과 표시
             // =========================================================================
             function updateLanguageUI() {
                 const isKoJa = state.direction === 'ko-ja';
@@ -1441,16 +1346,17 @@
             }
 
             // =========================================================================
-            // 8. AI 번역 호출 (6대 여행 상황별 고품질 통역 프롬프트 적용)
+            // 10. AI 번역 호출 (7대 여행 상황별 고품질 통역 프롬프트 적용)
             // =========================================================================
             function buildTranslationPrompt(direction, text) {
                 if (direction === 'ko-ja') {
-                    return `당신은 일본 현지 거주 15년 차 한·일 전문 통역사입니다. 여행자가 일본 현지(공항·입국, 교통·길 찾기, 호텔, 식당·카페, 쇼핑·편의점, 문제 상황)에서 직원이나 현지인에게 직접 말하거나 보여줄 수 있는 가장 자연스럽고 공손한 실전 일본어 구어체(정중한 です・ます체)로 의역하세요. 직역투나 어색한 번역체는 절대 피하세요.
+                    return `당신은 일본 현지 거주 15년 차 한·일 전문 통역사입니다. 여행자가 일본 현지(공항·입국, 교통·길 찾기, 호텔, 식당·카페, 쇼핑·편의점, 긴급·문제 상황)에서 직원이나 현지인에게 직접 말하거나 보여줄 수 있는 가장 자연스럽고 공손한 실전 일본어 구어체(정중한 です・ます체)로 의역하세요. 직역투나 어색한 번역체는 절대 피하세요.
 
 [상황별 현지화 번역 규칙]
-1. 공항·입국 및 문제 상황(도움 요청):
+1. 공항·입국·소통 및 긴급 문제 상황:
    - 위치/물건/이해/재요청/영어 여부/지시: "どこですか？", "これは何ですか？", "わかりません", "もう一度お願いします", "ゆっくりお願いします", "英語はできますか？", "これです"
    - 정중히 말 걸기·언어 불가: "すみませんが、お尋ねしてもいいですか？", "日本語は話せません", "見せてください", "大丈夫です"
+   - 긴급 상황: "助けてください", "なくしました", "具合が悪いです", "病院に行きたいです", "交番はどこですか？"
 2. 교통과 길 찾기:
    - 역 위치/행선지/환승/표 구매/택시/하차: "○○駅はどこですか？", "これは○○に行きますか？", "どこで乗り換えますか？", "切符を買いたいです", "ここまでお願いします" / "ここに行ってください", "ここで降ります" / "降ります"
    - "~로 가는 열차/버스"는 종착역("〜行き")과 경유 여부("〜に行きますか？" / "〜に止まりますか？")를 구분하고, 도시 철도·전철은 "電車"를 우선 사용하세요.
@@ -1459,8 +1365,8 @@
    - 체크인/아웃·예약 이름·짐 보관·와이파이·조식·연장: "チェックインをお願いします", "予約した○○です", "荷物を預けられますか？" / "チェックイン前に荷物を預かってもらえますか？", "Wi-Fiはありますか？", "朝食はありますか？", "チェックアウトを延ばせますか？"
    - 빈 방·요금·대욕장·열쇠 분실: "空いている部屋はありますか？", "これは何の料金ですか？", "大浴場(露天風呂)はどこですか？", "部屋に鍵を忘れました"
 4. 식당과 카페("입장 → 주문 → 추가 요청 → 계산" 순서):
-   - 입장/메뉴/추천/주문/물/계산: "二人です"(인원), "メニューをお願いします", "おすすめは何ですか？", "これをお願いします", "お水をお願いします" / "お冷やをもらえますか？", "お会計をお願いします" / "すみません、お会計お願いします"
-   - 옵션·식기·맵기·식사 예절·알레르기·포장: 밥 양/옵션은 "〜でお願いします"(적게: "少なめでお願いします", 보통: "普通でお願いします", 곱빼기: "大盛りでお願いします"), 앞접시 "取り皿をお願いします", 젓가락 "お箸をお願いします", 냅킨 "ナプキンをお願いします", 덜 맵게 "辛くしないでください", 화장실 "トイレはどこですか？", 식전/식후 인사 "いただきます" / "ごちそうさまでした", 알레르기/제외 "アレルギーがあります", "これは食べられません", "豚肉(海鮮)は食べられません", "これは入っていますか？", "入れないでください", 포장 "持ち帰りできますか？" / "持ち帰りでお願いします"
+   - 입장/메뉴/추천/주문/물/계산: "二人です", "メニューをお願いします", "おすすめは何ですか？", "これをお願いします", "お水をお願いします" / "お冷やをもらえますか？", "お会計をお願いします" / "すみません、お会計お願いします"
+   - 밥 양/옵션·식기·맵기·식사 예절·알레르기·포장: 적게 "少なめでお願いします", 보통 "普通でお願いします", 곱빼기 "大盛りでお願いします", 앞접시 "取り皿をお願いします", 젓가락 "お箸をお願いします", 냅킨 "ナプキンをお願いします", 덜 맵게 "辛くしないでください", 화장실 "トイレはどこですか？", 식전/식후 인사 "いただきます" / "ごちそうさまでした", 알레르기/제외 "アレルギーがあります", "これは食べられません", "豚肉(海鮮)は食べられません", "これは入っていますか？", "入れないでください", 포장 "持ち帰りできますか？" / "持ち帰りでお願いします"
    - 계산 장소 vs 계산대·결제 수단: 계산 장소 "お会計はどこですか？" / "ここで払いますか？", 계산대 "レジはどこですか？", 카드/현금/더치페이 "カードは使えますか？" / "カードでお願いします", "現金だけですか？", "別々に払えますか？"
 5. 쇼핑과 편의점:
    - 가격/구매/색·사이즈/결제/거절·사양: "いくらですか？"(총합: "全部でいくらですか？"), "これください" / "これをください", "他の色はありますか？", "大きいサイズはありますか？", "カードでお願いします", 사양/괜찮음 "大丈夫です" 또는 명확한 거절 "袋はいりません"
@@ -1475,7 +1381,7 @@
 입력 문장: ${text}`;
                 }
 
-                return `당신은 일본 현지 거주 15년 차 일·한 전문 통역사입니다. 일본의 공항, 대중교통·길 찾기, 호텔, 식당·카페, 쇼핑·편의점, 문제 상황에서 점원이나 현지인이 여행자에게 건네는 말·안내 문구를 한국인이 즉각 상황을 이해할 수 있는 자연스러운 한국어 구어체로 번역하세요.
+                return `당신은 일본 현지 거주 15년 차 일·한 전문 통역사입니다. 일본의 공항, 대중교통·길 찾기, 호텔, 식당·카페, 쇼핑·편의점, 긴급 상황에서 점원이나 현지인이 여행자에게 건네는 말·안내 문구를 한국인이 즉각 상황을 이해할 수 있는 자연스러운 한국어 구어체로 번역하세요.
 
 [상황별 현지화 해석 규칙]
 1. 편의점·음식점·계산대 관용 표현:
@@ -1486,7 +1392,7 @@
    - "ポイントカードはお持ちですか？" -> "포인트 카드 있으신가요?"
    - "レシートはよろしいですか？" -> "영수증은 괜찮으신가요? (필요 없으신가요?)"
    - "こちらでお召し上がりですか？" -> "매장에서 드시고 가시나요?"
-2. 일본식 겸양어·존경어(お〜になる, 〜ております, かしこまりました 등)는 딱딱한 직역 대신 한국 서비스업에서 쓰는 자연스러운 말투("알겠습니다", "잠시만 기다려 주세요", "품절되었습니다")로 옮기세요.
+2. 일본식 겸양어·존경어는 딱딱한 직역 대신 한국 서비스업에서 쓰는 자연스러운 말투("알겠습니다", "잠시만 기다려 주세요", "품절되었습니다")로 옮기세요.
 3. 원문 일본어의 한국어 발음(pronunciation)과 히라가나 전체 읽기(hiragana)도 함께 제공하세요.
 
 [출력 형식]
@@ -1569,7 +1475,6 @@
                 }
             }
 
-            // API 키 소진 또는 미등록 시 작동하는 무료 보조 번역 엔진 (MyMemory 공개 API + 내장 가나 발음기)
             async function callFreeFallbackTranslator(direction, text, outerSignal) {
                 const langPair = direction === 'ko-ja' ? 'ko|ja' : 'ja|ko';
                 const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(langPair)}`;
@@ -1601,7 +1506,6 @@
                     return;
                 }
 
-                // 1단계: 즉시 사전 또는 로컬 캐시 히트 (API 소모 0회)
                 const instantHit = lookupInstantOrCache(state.direction, text);
                 if (instantHit) {
                     renderTranslationResult(instantHit, instantHit.sourceLabel);
@@ -1621,13 +1525,11 @@
                 const startTime = performance.now();
                 const promptText = buildTranslationPrompt(state.direction, text);
 
-                // 이전에 성공한 모델이 있으면 맨 앞으로 배치해 속도 극대화
                 const orderedModels = state.workingModel && TRANSLATION_MODELS.includes(state.workingModel)
                     ? [state.workingModel, ...TRANSLATION_MODELS.filter(m => m !== state.workingModel)]
                     : [...TRANSLATION_MODELS];
 
                 try {
-                    // 2단계: 등록된 다중 API 키 로테이션 순회
                     const totalKeys = state.apiKeys.length;
                     if (totalKeys > 0) {
                         for (let kOffset = 0; kOffset < totalKeys; kOffset++) {
@@ -1659,17 +1561,14 @@
                                     return;
                                 } catch (err) {
                                     if (abortController.signal.aborted) return;
-                                    // 401/403 인증 오류면 해당 키의 나머지 모델은 건너뛰고 다음 키로 즉시 이동
                                     if (err.status === 401 || err.status === 403) {
                                         break;
                                     }
-                                    // 429 한도 초과거나 타임아웃이면 다음 모델(Gemma 3 포함) 시도 후 다음 키로 이동
                                 }
                             }
                         }
                     }
 
-                    // 3단계: API 키가 없거나 모든 키 한도 소진 시 무료 보조 번역 엔진 자동 전환
                     if (abortController.signal.aborted) return;
                     const fallbackResult = await callFreeFallbackTranslator(
                         state.direction,
@@ -1697,10 +1596,9 @@
             }
 
             // =========================================================================
-            // 9. 이벤트 바인딩
+            // 11. 이벤트 바인딩
             // =========================================================================
             function bindEvents() {
-                // API 키 아코디언 토글
                 dom.toggleApiKeyPanelBtn.addEventListener('click', () => {
                     const isHidden = dom.apiKeyPanelBody.classList.toggle('hidden');
                     dom.apiKeyChevron.classList.toggle('rotate-180', !isHidden);
@@ -1713,10 +1611,8 @@
                 dom.saveApiKeyBtn.addEventListener('click', handleSaveApiKeys);
                 dom.clearApiKeyBtn.addEventListener('click', handleClearApiKeys);
 
-                // 언어 전환
                 dom.swapLangBtn.addEventListener('click', swapLanguages);
 
-                // 입력창 글자 수 및 Enter 단축키
                 dom.sourceTextarea.addEventListener('input', () => {
                     dom.charCountLabel.textContent = `${dom.sourceTextarea.value.length} / 1000`;
                 });
@@ -1728,7 +1624,6 @@
                     }
                 });
 
-                // 예시 문장 칩 클릭 (이벤트 위임)
                 dom.exampleChipsContainer.addEventListener('click', (e) => {
                     const btn = e.target.closest('.example-chip');
                     if (!btn) return;
@@ -1738,7 +1633,6 @@
                     translateText();
                 });
 
-                // 번역 및 중단 버튼
                 dom.translateBtn.addEventListener('click', translateText);
                 dom.cancelTranslateBtn.addEventListener('click', () => {
                     if (state.activeAbortController) {
@@ -1749,7 +1643,6 @@
                     dom.engineStatusText.textContent = '번역 중단됨';
                 });
 
-                // 입력 지우기
                 dom.clearInputBtn.addEventListener('click', () => {
                     dom.sourceTextarea.value = '';
                     dom.charCountLabel.textContent = '0 / 1000';
@@ -1760,7 +1653,6 @@
                     dom.sourceTextarea.focus();
                 });
 
-                // 원문 및 번역 결과 음성 듣기
                 dom.speakSourceBtn.addEventListener('click', () => {
                     const lang = state.direction === 'ko-ja' ? 'ko-KR' : 'ja-JP';
                     speakText(dom.sourceTextarea.value, lang);
@@ -1775,13 +1667,81 @@
                     speakText(state.lastResult.translated, lang);
                 });
 
-                // 복사 버튼
+                dom.presentTargetBtn.addEventListener('click', () => {
+                    if (!state.lastResult || !state.lastResult.translated) {
+                        showToast('먼저 문장을 번역해 주세요.');
+                        return;
+                    }
+                    const isKoJa = state.direction === 'ko-ja';
+                    openPresentModal({
+                        ko: isKoJa ? dom.sourceTextarea.value.trim() : state.lastResult.translated,
+                        ja: isKoJa ? state.lastResult.translated : dom.sourceTextarea.value.trim(),
+                        pron: state.lastResult.pronunciation || '',
+                        hira: state.lastResult.hiragana || ''
+                    });
+                });
+
                 dom.copyTargetBtn.addEventListener('click', () => {
                     copyTextToClipboard(state.lastResult?.translated || '', '번역 결과가 복사되었습니다.');
                 });
 
                 dom.copyPronBtn.addEventListener('click', () => {
                     copyTextToClipboard(state.lastResult?.pronunciation || '', '한국어 발음이 복사되었습니다.');
+                });
+
+                // 실전 회화집 드로어 이벤트
+                dom.openPhrasebookBtn.addEventListener('click', openPhrasebookDrawer);
+                dom.openPhrasebookBannerBtn.addEventListener('click', openPhrasebookDrawer);
+                dom.closePhrasebookBtn.addEventListener('click', closePhrasebookDrawer);
+                dom.phrasebookOverlay.addEventListener('click', (e) => {
+                    if (e.target === dom.phrasebookOverlay) closePhrasebookDrawer();
+                });
+
+                dom.phraseCategoryTabs.addEventListener('click', (e) => {
+                    const btn = e.target.closest('button[data-phrase-cat]');
+                    if (!btn) return;
+                    state.activePhraseCategory = btn.getAttribute('data-phrase-cat');
+                    renderPhraseCategoryTabs();
+                    renderPhrasebookList();
+                });
+
+                dom.phraseSearchInput.addEventListener('input', () => {
+                    state.phraseSearchQuery = dom.phraseSearchInput.value;
+                    renderPhrasebookList();
+                });
+
+                dom.phrasebookListContainer.addEventListener('click', (e) => {
+                    const btn = e.target.closest('button[data-pb-action]');
+                    if (!btn) return;
+                    const action = btn.getAttribute('data-pb-action');
+                    const idx = parseInt(btn.getAttribute('data-pb-idx'), 10);
+                    const list = dom.phrasebookListContainer._currentFiltered || [];
+                    const item = list[idx];
+                    if (!item) return;
+
+                    if (action === 'speak') {
+                        speakText(item.ja, 'ja-JP');
+                    } else if (action === 'present') {
+                        openPresentModal(item);
+                    } else if (action === 'copy') {
+                        copyTextToClipboard(item.ja, '일본어 구문이 복사되었습니다.');
+                    }
+                });
+
+                // 직원 제시용 큰 화면 모달 이벤트
+                dom.closePresentModalBtn.addEventListener('click', closePresentModal);
+                dom.presentModalOverlay.addEventListener('click', (e) => {
+                    if (e.target === dom.presentModalOverlay) closePresentModal();
+                });
+                dom.presentSpeakBtn.addEventListener('click', () => {
+                    if (state.presentPayload?.ja) {
+                        speakText(state.presentPayload.ja, 'ja-JP');
+                    }
+                });
+                dom.presentCopyBtn.addEventListener('click', () => {
+                    if (state.presentPayload?.ja) {
+                        copyTextToClipboard(state.presentPayload.ja, '일본어 문장이 복사되었습니다.');
+                    }
                 });
 
                 // 번역 기록 드로어 제어
@@ -1884,16 +1844,21 @@
                     }
                 });
 
-                // ESC 키로 열려있는 드로어 닫기
+                // ESC 키로 열려있는 모달·드로어 닫기
                 document.addEventListener('keydown', (e) => {
                     if (e.key === 'Escape') {
+                        if (!dom.presentModalOverlay.classList.contains('hidden')) {
+                            closePresentModal();
+                            return;
+                        }
+                        closePhrasebookDrawer();
                         closeHistoryDrawer();
                         closeKanaChart();
                     }
                 });
             }
 
-            // 초기 실행 (지연 렌더링으로 초기 로드 경량화 유지)
+            // 초기 실행
             loadStoredApiKeys();
             loadPersistentCache();
             loadHistory();
