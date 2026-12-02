@@ -9,308 +9,256 @@
     <link rel="apple-touch-icon" href="logo.png">
     <!-- Tailwind CSS 로드 -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter, Noto Sans KR & Noto Sans JP -->
+    <!-- 경량 웹폰트 로드 (한국어/일본어 가독성 필수 웨이트만 선택 로드) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['"Inter"', '"Noto Sans KR"', '"Noto Sans JP"', 'sans-serif'],
+                        sans: ['-apple-system', 'BlinkMacSystemFont', '"Noto Sans KR"', '"Noto Sans JP"', 'sans-serif'],
                     }
                 }
             }
         }
     </script>
     <style>
-        /* 커스텀 스크롤바 및 스왑 버튼 전환 효과 */
-        textarea::-webkit-scrollbar,
-        #kanaGridBody::-webkit-scrollbar,
-        #historyListBody::-webkit-scrollbar {
+        /* 커스텀 스크롤바 및 미세 애니메이션 */
+        ::-webkit-scrollbar {
             width: 6px;
+            height: 6px;
         }
-        textarea::-webkit-scrollbar-track,
-        #kanaGridBody::-webkit-scrollbar-track,
-        #historyListBody::-webkit-scrollbar-track {
+        ::-webkit-scrollbar-track {
             background: transparent;
         }
-        textarea::-webkit-scrollbar-thumb,
-        #kanaGridBody::-webkit-scrollbar-thumb,
-        #historyListBody::-webkit-scrollbar-thumb {
-            background-color: #cbd5e1;
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
             border-radius: 9999px;
         }
-        .swap-spin {
-            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
         }
-        .swap-spin:active {
-            transform: scale(0.92);
+        .pulse-ring {
+            animation: pulseRing 1.5s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); opacity: 0.75; }
+            70% { transform: scale(1.25); opacity: 0; }
+            100% { transform: scale(1.25); opacity: 0; }
+        }
+        .toast-enter {
+            animation: toastSlideUp 0.25s ease-out forwards;
+        }
+        @keyframes toastSlideUp {
+            from { opacity: 0; transform: translate(-50%, 12px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between selection:bg-indigo-100 selection:text-indigo-900">
+<body class="bg-gradient-to-br from-slate-50 via-indigo-50/40 to-slate-100 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
 
     <!-- 상단 헤더 -->
-    <header class="bg-white/80 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-20">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <img
-                    src="logo.png"
-                    alt="한·일 AI 번역기 로고"
-                    onerror="this.onerror=null; this.src='https://placehold.co/108x108/4f46e5/ffffff?text=%E9%9F%93/%E6%97%A5';"
-                    class="w-9 h-9 rounded-xl object-cover shadow-sm shrink-0 bg-white border border-slate-200/60"
-                >
-                <div>
-                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">한·일 AI 번역기</h1>
-                    <p class="text-[11px] text-slate-500 hidden sm:block">양방향 번역 및 한국어 발음 가이드</p>
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 border-b border-slate-200/80">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <!-- 브랜드 로고 영역 -->
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-indigo-200 shrink-0 overflow-hidden">
+                    <img src="logo.png" alt="로고" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                    <span class="hidden text-base font-bold tracking-tight">한·日</span>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">한·일 AI 번역기</h1>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-600 border border-indigo-100">발음 가이드</span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-slate-500 truncate">자연스러운 구어체 · 한국어 독음 · 음성 듣기</p>
                 </div>
             </div>
-            <div class="flex items-center gap-1.5 sm:gap-2">
-                <button id="toggleHistoryBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 transition cursor-pointer">
-                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+
+            <!-- 우측 유틸 버튼 (번역 기록 & 50음도 문자표) -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button id="openHistoryBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200/80 transition cursor-pointer">
+                    <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
                     <span>기록</span>
-                    <span id="historyCountBadge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-200/90 text-amber-900">0</span>
+                    <span id="historyCountBadge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-indigo-600 text-white">0</span>
                 </button>
-                <button id="toggleKanaChartBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 transition cursor-pointer">
-                    <span class="font-bold">あ/ア</span>
+                <button id="openKanaChartBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 border border-slate-200/80 transition cursor-pointer">
+                    <span class="font-bold text-indigo-600">あ</span>
                     <span>문자표</span>
                 </button>
-                <button id="toggleApiKeyBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 hover:bg-slate-200/80 text-slate-700 border border-slate-200 transition cursor-pointer">
-                    <span id="apiKeyStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                    <span id="apiKeyBtnLabel">API 키 설정</span>
-                </button>
-                <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-100">
-                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
-                    Gemini AI 연동
-                </span>
-            </div>
-        </div>
-
-        <!-- 로컬 실행용 API 키 설정 패널 (토글형) -->
-        <div id="apiKeyPanel" class="hidden border-t border-slate-200/80 bg-slate-50/95">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-                <div class="text-xs text-slate-600">
-                    <span class="font-semibold text-slate-800">로컬 실행 안내:</span> 파일을 다운로드해 직접 열었을 때는
-                    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-600 underline font-medium hover:text-indigo-800">Google AI Studio</a>에서 발급받은 Gemini API 키를 입력하세요. (현재 브라우저에만 안전하게 저장됩니다)
-                </div>
-                <div class="flex items-center gap-1.5 sm:gap-2">
-                    <div class="relative flex-grow sm:flex-grow-0">
-                        <input
-                            id="apiKeyInput"
-                            type="password"
-                            placeholder="API 키 입력 (여러 개는 쉼표 , 로 구분)"
-                            autocomplete="off"
-                            autocapitalize="off"
-                            autocorrect="off"
-                            spellcheck="false"
-                            class="w-full sm:w-80 pl-3 pr-9 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                        />
-                        <button id="toggleKeyVisibilityBtn" type="button" title="API 키 표시/숨기기" aria-label="API 키 표시/숨기기" class="absolute inset-y-0 right-0 px-2.5 flex items-center text-slate-400 hover:text-slate-700 cursor-pointer">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                        </button>
-                    </div>
-                    <button id="saveApiKeyBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shrink-0 cursor-pointer">
-                        저장
-                    </button>
-                    <button id="clearApiKeyBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 text-xs font-medium shrink-0 cursor-pointer">
-                        삭제
-                    </button>
-                </div>
             </div>
         </div>
     </header>
 
-    <!-- 메인 컨텐츠 영역 -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+    <!-- 메인 컨텐츠 -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-5">
 
-        <!-- 1. 상단 컨트롤 영역 (가운데 정렬) -->
-        <section aria-label="언어 선택 및 스왑 컨트롤" class="flex flex-col items-center justify-center mb-8">
-            <div class="bg-white p-1.5 sm:p-2.5 rounded-2xl shadow-sm border border-slate-200/90 flex flex-nowrap items-center justify-center gap-1 sm:gap-4 max-w-full">
-                
-                <!-- 왼쪽 언어 선택 라디오 버튼 그룹 (출발 언어) -->
-                <div class="flex items-center bg-slate-100 p-0.5 sm:p-1 rounded-xl shrink" role="radiogroup" aria-label="출발 언어 선택">
-                    <label class="cursor-pointer">
-                        <input type="radio" name="sourceLang" value="ko" class="sr-only peer" checked>
-                        <span class="block px-2 py-1.5 sm:px-4 sm:py-2 rounded-lg text-[11px] sm:text-sm font-semibold text-slate-600 whitespace-nowrap transition-all peer-checked:bg-white peer-checked:text-indigo-600 peer-checked:shadow-sm select-none">
-                            🇰🇷 한국어
-                        </span>
-                    </label>
-                    <label class="cursor-pointer">
-                        <input type="radio" name="sourceLang" value="ja" class="sr-only peer">
-                        <span class="block px-2 py-1.5 sm:px-4 sm:py-2 rounded-lg text-[11px] sm:text-sm font-semibold text-slate-600 whitespace-nowrap transition-all peer-checked:bg-white peer-checked:text-indigo-600 peer-checked:shadow-sm select-none">
-                            🇯🇵 일본어
-                        </span>
-                    </label>
+        <!-- API 키 설정 아코디언 패널 (다중 키 로테이션 지원) -->
+        <section class="rounded-2xl bg-white border border-slate-200/90 shadow-xs overflow-hidden">
+            <button id="toggleApiKeyPanelBtn" type="button" class="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-slate-50/80 transition cursor-pointer">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span id="apiKeyStatusDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-800 truncate">API 키 설정 (다중 키 로테이션 지원)</span>
+                    <span id="apiKeyStatusBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/80 shrink-0">미등록 · 보조엔진 사용중</span>
                 </div>
+                <svg id="apiKeyChevron" class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+            </button>
 
-                <!-- 가운데 스왑 버튼 (🔄) -->
-                <button 
-                    id="swapBtn"
-                    type="button" 
-                    title="출발 언어와 도착 언어 바꾸기"
-                    aria-label="출발 언어와 도착 언어 바꾸기"
-                    class="swap-spin w-8 h-8 sm:w-11 sm:h-11 shrink-0 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-base sm:text-xl flex items-center justify-center border border-indigo-200/70 shadow-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                >
-                    <span id="swapEmoji" class="inline-block transition-transform duration-300">🔄</span>
-                </button>
-
-                <!-- 오른쪽 언어 선택 라디오 버튼 그룹 (도착 언어) -->
-                <div class="flex items-center bg-slate-100 p-0.5 sm:p-1 rounded-xl shrink" role="radiogroup" aria-label="도착 언어 선택">
-                    <label class="cursor-pointer">
-                        <input type="radio" name="targetLang" value="ko" class="sr-only peer">
-                        <span class="block px-2 py-1.5 sm:px-4 sm:py-2 rounded-lg text-[11px] sm:text-sm font-semibold text-slate-600 whitespace-nowrap transition-all peer-checked:bg-white peer-checked:text-indigo-600 peer-checked:shadow-sm select-none">
-                            🇰🇷 한국어
-                        </span>
-                    </label>
-                    <label class="cursor-pointer">
-                        <input type="radio" name="targetLang" value="ja" class="sr-only peer" checked>
-                        <span class="block px-2 py-1.5 sm:px-4 sm:py-2 rounded-lg text-[11px] sm:text-sm font-semibold text-slate-600 whitespace-nowrap transition-all peer-checked:bg-white peer-checked:text-indigo-600 peer-checked:shadow-sm select-none">
-                            🇯🇵 일본어
-                        </span>
-                    </label>
+            <div id="apiKeyPanelBody" class="hidden px-4 pb-4 pt-1 border-t border-slate-100 bg-slate-50/50 space-y-3">
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Google AI Studio에서 발급받은 API 키를 입력하세요. <strong>여러 개의 키를 쉼표(<code>,</code>)로 구분해 등록</strong>하면 한 키의 무료 한도 소진 시 다음 키로 자동 전환됩니다. (키는 현재 브라우저에만 안전하게 저장됩니다.)
+                </p>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <div class="relative flex-1">
+                        <input id="apiKeyInput" type="password" autocomplete="off" placeholder="예: AIzaSy... 또는 여러 키를 쉼표(,)로 구분해 붙여넣기" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-white border border-slate-300 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition">
+                        <button id="toggleApiKeyVisibilityBtn" type="button" title="키 표시/숨기기" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button id="saveApiKeyBtn" type="button" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer">
+                            저장 및 검증
+                        </button>
+                        <button id="clearApiKeyBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-300 hover:border-rose-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                            삭제
+                        </button>
+                    </div>
                 </div>
-
-            </div>
-
-            <!-- 빠른 예시 문장 버튼 -->
-            <div id="sampleButtons" class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs">
-                <span class="text-slate-400 font-medium mr-1">예시 문장:</span>
-                <button type="button" data-sample-lang="ko" data-sample-text="안녕하세요, 정말 감사합니다!" class="sample-btn px-3 py-1.5 rounded-full bg-white hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 border border-slate-200 transition cursor-pointer">
-                    "안녕하세요, 정말 감사합니다!"
-                </button>
-                <button type="button" data-sample-lang="ko" data-sample-text="이 근처에 맛있는 라멘 가게가 있나요?" class="sample-btn px-3 py-1.5 rounded-full bg-white hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 border border-slate-200 transition cursor-pointer">
-                    "맛있는 라멘 가게가 있나요?"
-                </button>
-                <button type="button" data-sample-lang="ja" data-sample-text="ありがとうございます。また会いましょう。" class="sample-btn px-3 py-1.5 rounded-full bg-white hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 border border-slate-200 transition cursor-pointer">
-                    "ありがとうございます。"
-                </button>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                    <span id="registeredKeyCountText">등록된 API 키: 0개</span>
+                    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-indigo-600 hover:underline font-medium">
+                        <span>Google AI Studio에서 무료 API 키 발급</span>
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                    </a>
+                </div>
             </div>
         </section>
 
-        <!-- 2. 하단 번역 영역 (PC 기준: 윗줄 2단 그리드 + 아랫줄 발음 전체 너비) -->
-        <section class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 items-stretch">
+        <!-- 언어 방향 선택 바 (모바일에서도 항상 한 줄 유지) -->
+        <section class="rounded-2xl bg-white border border-slate-200/90 p-2 sm:p-2.5 shadow-xs flex items-center justify-between gap-2">
+            <button id="sourceLangBadge" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-sm sm:text-base flex items-center justify-center gap-2 border border-indigo-100 transition">
+                <span id="sourceLangFlag" class="text-base sm:text-lg">🇰🇷</span>
+                <span id="sourceLangName">한국어</span>
+            </button>
 
-            <!-- 카드 1: 입력 공간 -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 flex flex-col overflow-hidden focus-within:ring-2 focus-within:ring-indigo-500/30 focus-within:border-indigo-400 transition-all">
-                <!-- 카드 헤더 -->
-                <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span id="sourceBadge" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-indigo-100 text-indigo-700">한국어</span>
-                        <h2 class="text-sm font-semibold text-slate-700">입력 공간</h2>
-                    </div>
+            <button id="swapLangBtn" type="button" title="언어 방향 전환" class="p-2.5 sm:p-3 rounded-xl bg-slate-100 hover:bg-indigo-600 text-slate-600 hover:text-white transition shadow-2xs shrink-0 cursor-pointer active:scale-95">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+                </svg>
+            </button>
+
+            <button id="targetLangBadge" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-violet-50 text-violet-700 font-bold text-sm sm:text-base flex items-center justify-center gap-2 border border-violet-100 transition">
+                <span id="targetLangFlag" class="text-base sm:text-lg">🇯🇵</span>
+                <span id="targetLangName">일본어</span>
+            </button>
+        </section>
+
+        <!-- 번역 입출력 2단 카드 그리드 -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+
+            <!-- 왼쪽: 원문 입력 카드 -->
+            <div class="rounded-2xl bg-white border border-slate-200/90 shadow-xs flex flex-col overflow-hidden focus-within:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-500/15 transition">
+                <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/60">
+                    <span id="inputHeaderLabel" class="text-xs font-bold text-slate-600">한국어 입력</span>
                     <div class="flex items-center gap-1">
-                        <button id="copySourceBtn" type="button" title="입력 내용 복사" class="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 rounded-lg transition cursor-pointer">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                        <button id="speakSourceBtn" type="button" title="원문 듣기" class="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+                            </svg>
                         </button>
-                        <button id="clearBtn" type="button" title="내용 초기화" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        <button id="clearInputBtn" type="button" title="입력 지우기" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
                         </button>
                     </div>
                 </div>
 
-                <!-- 텍스트 입력 영역 -->
-                <div class="p-5 flex-grow flex flex-col">
-                    <textarea 
-                        id="sourceInput"
-                        rows="6"
-                        placeholder="번역할 한국어를 입력한 뒤 '번역하기' 버튼을 누르세요 (Enter: 번역, Shift+Enter: 줄바꿈)"
-                        class="w-full flex-grow resize-none border-0 focus:ring-0 focus:outline-none text-base sm:text-lg text-slate-800 placeholder-slate-400 leading-relaxed bg-transparent"
-                    ></textarea>
-                </div>
+                <textarea id="sourceTextarea" rows="5" maxlength="1000" placeholder="번역할 한국어 문장을 입력하세요... (Enter로 즉시 번역, Shift+Enter로 줄바꿈)" class="w-full flex-1 p-4 text-base sm:text-lg text-slate-900 placeholder-slate-400 resize-none focus:outline-none leading-relaxed"></textarea>
 
-                <!-- 카드 푸터 (글자수 & 번역하기 버튼) -->
-                <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/40 flex items-center justify-between gap-3">
-                    <span id="charCount" class="text-xs text-slate-400 font-medium">0 / 1000자</span>
-                    <button 
-                        id="translateBtn"
-                        type="button" 
-                        class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-sm font-semibold shadow-sm hover:shadow transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                        <span id="translateBtnText">번역하기</span>
-                        <svg id="translateIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-                        <svg id="loadingSpinner" class="w-4 h-4 animate-spin hidden" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                        </svg>
-                    </button>
+                <!-- 빠른 예시 문장 칩 -->
+                <div id="exampleChipsContainer" class="px-4 pb-3 flex flex-wrap gap-1.5"></div>
+
+                <!-- 하단 액션 바 -->
+                <div class="px-4 py-3 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between gap-2">
+                    <span id="charCountLabel" class="text-xs text-slate-400 font-medium">0 / 1000</span>
+                    <div class="flex items-center gap-2">
+                        <button id="cancelTranslateBtn" type="button" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition cursor-pointer">
+                            중단
+                        </button>
+                        <button id="translateBtn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-sm font-bold shadow-sm shadow-indigo-200 transition cursor-pointer active:scale-95 disabled:opacity-60">
+                            <span id="translateBtnText">번역하기</span>
+                            <svg id="translateBtnIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                            </svg>
+                            <svg id="translateSpinner" class="hidden w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <!-- 카드 2: 번역 결과 (일본어 또는 한국어) -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 flex flex-col overflow-hidden">
-                <!-- 카드 헤더 -->
-                <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <span id="targetBadge" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-700">일본어</span>
-                        <h2 class="text-sm font-semibold text-slate-700">번역 결과</h2>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <button id="speakTargetBtn" type="button" title="번역 결과 음성 듣기" class="px-2.5 py-1.5 text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition flex items-center gap-1 text-xs font-medium border border-transparent hover:border-indigo-100 cursor-pointer">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+            <!-- 오른쪽: 번역 결과 & 발음 가이드 카드 -->
+            <div class="rounded-2xl bg-white border border-slate-200/90 shadow-xs flex flex-col overflow-hidden">
+                <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-indigo-50/40">
+                    <span id="outputHeaderLabel" class="text-xs font-bold text-indigo-700">일본어 번역 결과</span>
+                    <div class="flex items-center gap-1">
+                        <button id="speakTargetBtn" type="button" title="번역 결과 음성 듣기" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-indigo-600 hover:bg-indigo-100/70 transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+                            </svg>
                             <span>듣기</span>
                         </button>
-                        <button id="copyTargetBtn" type="button" title="번역 결과 복사하기" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 rounded-lg transition-all flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
-                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
-                            <span class="copy-btn-label">복사하기</span>
+                        <button id="copyTargetBtn" type="button" title="번역 결과 복사" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                            </svg>
+                            <span>복사</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- 번역 결과 출력 공간 -->
-                <div class="p-5 flex-grow flex flex-col justify-between">
-                    <div id="targetOutput" title="클릭하여 번역 결과 복사" class="text-base sm:text-lg text-slate-800 leading-relaxed whitespace-pre-wrap break-words min-h-[140px] cursor-pointer rounded-xl p-2 -m-2 hover:bg-slate-50/80 transition">
-                        <span class="text-slate-400 text-sm sm:text-base">번역된 문장이 여기에 표시됩니다.</span>
+                <!-- 번역 본문 출력 -->
+                <div class="p-4 flex-1 flex flex-col justify-between space-y-4">
+                    <div id="translatedOutputArea" class="min-h-[104px] text-lg sm:text-xl font-bold text-slate-900 leading-relaxed break-words whitespace-pre-wrap">
+                        <span class="text-slate-400 font-normal text-base">번역된 문장이 여기에 표시됩니다.</span>
                     </div>
-                    
-                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
-                        <span id="targetHint">버튼 클릭 시 번역 실행 · 결과 영역 클릭 시 복사</span>
-                        <span id="statusSourceTag" class="font-medium text-indigo-600"></span>
+
+                    <!-- 일본어 발음 가이드 박스 (한국어 독음 + 히라가나 읽기) -->
+                    <div id="pronunciationCard" class="hidden rounded-xl bg-gradient-to-br from-indigo-50/90 to-violet-50/70 border border-indigo-100 p-3.5 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">한국어 발음 가이드</span>
+                            <button id="copyPronBtn" type="button" class="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer">발음 복사</button>
+                        </div>
+                        <p id="koreanPronunciationText" class="text-base sm:text-lg font-bold text-indigo-950 leading-snug break-words"></p>
+                        <div id="hiraganaReadingBox" class="hidden pt-1.5 border-t border-indigo-100/80">
+                            <span class="text-[11px] font-semibold text-slate-500 mr-1.5">히라가나:</span>
+                            <span id="hiraganaReadingText" class="text-xs sm:text-sm text-slate-700 font-medium break-words"></span>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- 카드 3: 일본어 발음 (한국어 독음) - PC 기준 아랫줄 전체 너비 배치 -->
-            <div class="md:col-span-2 bg-gradient-to-b from-amber-50/50 to-white rounded-2xl shadow-sm border border-amber-200/80 flex flex-col overflow-hidden">
-                <!-- 카드 헤더 -->
-                <div class="px-5 py-3.5 border-b border-amber-100 bg-amber-50/80 flex items-center justify-between gap-2">
+                <!-- 하단 상태 및 엔진 표시 바 -->
+                <div class="px-4 py-2.5 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+                    <span id="engineStatusText">대기 중</span>
                     <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-800">한국어 발음</span>
-                        <h2 class="text-sm font-semibold text-slate-800">일본어 발음 (독음)</h2>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <button id="speakJapaneseBtn" type="button" title="일본어 원문 발음 듣기" class="px-2.5 py-1.5 text-amber-800 hover:text-amber-950 hover:bg-amber-200/50 rounded-lg transition flex items-center gap-1 text-xs font-medium cursor-pointer">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
-                            <span>일본어 듣기</span>
-                        </button>
-                        <button id="copyPronunciationBtn" type="button" title="한국어 발음 복사하기" class="px-3 py-1.5 bg-amber-100/90 hover:bg-amber-200/80 text-amber-900 border border-amber-300/70 rounded-lg transition-all flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
-                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
-                            <span class="copy-btn-label">발음 복사</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- 일본어 발음 출력 공간 -->
-                <div class="p-5 sm:p-6 flex-grow flex flex-col justify-between">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-                        <div>
-                            <div class="text-[11px] font-semibold text-amber-700/80 mb-1.5">한국어 독음 표기</div>
-                            <div id="pronunciationOutput" class="text-lg sm:text-xl font-semibold text-amber-950 leading-relaxed whitespace-pre-wrap break-words">
-                                <span class="text-slate-400 font-normal text-sm sm:text-base">일본어의 한국어 발음(예: 아리가또 고자이마스)이 여기에 표시됩니다.</span>
-                            </div>
-                        </div>
-                        
-                        <!-- 히라가나 / 후리가나 보조 표시 영역 -->
-                        <div id="hiraganaBox" class="hidden p-3.5 rounded-xl bg-white border border-amber-200/70">
-                            <div class="text-[11px] font-semibold text-amber-700 mb-1">히라가나 읽기 (후리가나)</div>
-                            <div id="hiraganaOutput" class="text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-wrap"></div>
-                        </div>
-                    </div>
-
-                    <div class="mt-4 pt-3 border-t border-amber-100 flex items-center justify-between text-xs text-amber-700/80">
-                        <span id="pronunciationScope">표시 대상: 번역된 일본어 발음</span>
-                        <span id="speedIndicator" class="font-medium text-emerald-700"></span>
+                        <label for="speechRateSelect" class="text-slate-400">음성 속도:</label>
+                        <select id="speechRateSelect" class="bg-white border border-slate-200 rounded-lg px-2 py-0.5 text-slate-700 font-medium focus:outline-none">
+                            <option value="0.75">느리게 (0.75x)</option>
+                            <option value="0.95" selected>보통 (0.95x)</option>
+                            <option value="1.15">빠르게 (1.15x)</option>
+                        </select>
                     </div>
                 </div>
             </div>
@@ -318,325 +266,288 @@
         </section>
     </main>
 
-    <!-- 하단 푸터 -->
-    <footer class="border-t border-slate-200/80 bg-white py-4 mt-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-2">
-            <p>한국어 ↔ 일본어 양방향 번역 및 한국어 독음 가이드</p>
-            <p>음성 듣기는 브라우저 내장 TTS를 지원합니다.</p>
-        </div>
-    </footer>
-
-    <!-- 알림 토스트 메시지 (alert() 대체용) -->
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-    <!-- 히라가나 / 가타카나 학습 문자표 드로어 (모바일: 바텀 시트 / PC: 우측 사이드 패널) -->
-    <div id="kanaChartOverlay" class="fixed inset-0 z-40 hidden" aria-hidden="true">
-        <!-- 배경 딤 처리 -->
-        <div id="kanaChartBackdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] transition-opacity"></div>
-
-        <!-- 시트/패널 컨테이너 -->
-        <aside id="kanaChartPanel" class="fixed inset-x-0 bottom-0 md:inset-y-0 md:left-auto md:right-0 w-full md:w-[460px] max-h-[85vh] md:max-h-screen bg-white rounded-t-3xl md:rounded-none md:rounded-l-2xl shadow-2xl border-t md:border-t-0 md:border-l border-slate-200 flex flex-col overflow-hidden z-50">
-            <!-- 모바일 드래그 핸들 -->
-            <div class="md:hidden flex justify-center pt-2.5 pb-1">
-                <span class="w-10 h-1.5 rounded-full bg-slate-300"></span>
-            </div>
-
-            <!-- 패널 헤더 -->
-            <div class="px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between bg-slate-50/80 shrink-0">
-                <div>
-                    <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-                        <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-xs font-bold">50음도</span>
-                        <span>히라가나 · 가타카나 표</span>
-                    </h2>
-                    <p class="text-[11px] text-slate-500 mt-0.5">글자를 누르면 발음이 재생됩니다</p>
-                </div>
-                <button id="closeKanaChartBtn" type="button" title="문자표 닫기" class="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 transition cursor-pointer">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </button>
-            </div>
-
-            <!-- 분류 탭 & 문자 표시 모드 컨트롤 -->
-            <div class="px-4 py-3 border-b border-slate-100 bg-white space-y-2.5 shrink-0">
-                <!-- 음 분류 탭 -->
-                <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl" role="tablist">
-                    <button type="button" data-kana-category="seion" class="kana-cat-btn py-1.5 px-2 rounded-lg text-xs font-semibold bg-white text-indigo-600 shadow-sm transition cursor-pointer">
-                        청음 (기본 46)
-                    </button>
-                    <button type="button" data-kana-category="dakuon" class="kana-cat-btn py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
-                        탁음 · 반탁음
-                    </button>
-                    <button type="button" data-kana-category="yoon" class="kana-cat-btn py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
-                        요음 (きゃ·しゃ)
-                    </button>
-                </div>
-
-                <!-- 표기 방식 & 클릭 동작 옵션 -->
-                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg">
-                        <button type="button" data-kana-script="both" class="kana-script-btn px-2.5 py-1 rounded-md font-semibold bg-white text-slate-800 shadow-sm transition cursor-pointer">
-                            함께 보기
-                        </button>
-                        <button type="button" data-kana-script="hiragana" class="kana-script-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">
-                            히라가나
-                        </button>
-                        <button type="button" data-kana-script="katakana" class="kana-script-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">
-                            가타카나
-                        </button>
-                    </div>
-
-                    <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 cursor-pointer select-none">
-                        <input id="kanaInsertCheck" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
-                        <span>클릭 시 입력창에 추가</span>
-                    </label>
-                </div>
-            </div>
-
-            <!-- 5단 / 3단 그리드 헤더 -->
-            <div id="kanaGridHeader" class="px-4 pt-2.5 pb-1 grid grid-cols-5 gap-1.5 text-center text-[11px] font-bold text-indigo-600/80 bg-slate-50/60 shrink-0">
-                <span>あ단 (아)</span>
-                <span>い단 (이)</span>
-                <span>う단 (우)</span>
-                <span>え단 (에)</span>
-                <span>お단 (오)</span>
-            </div>
-
-            <!-- 문자 그리드 본문 -->
-            <div id="kanaGridBody" class="p-4 pt-2 overflow-y-auto overscroll-contain flex-grow space-y-1.5 bg-slate-50/40"></div>
-        </aside>
-    </div>
-
-    <!-- 번역 기록 히스토리 드로어 (모바일: 바텀 시트 / PC: 우측 사이드 패널) -->
-    <div id="historyOverlay" class="fixed inset-0 z-40 hidden" aria-hidden="true">
-        <!-- 배경 딤 처리 -->
-        <div id="historyBackdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] transition-opacity"></div>
-
-        <!-- 시트/패널 컨테이너 -->
-        <aside id="historyPanel" class="fixed inset-x-0 bottom-0 md:inset-y-0 md:left-auto md:right-0 w-full md:w-[440px] max-h-[85vh] md:max-h-screen bg-white rounded-t-3xl md:rounded-none md:rounded-l-2xl shadow-2xl border-t md:border-t-0 md:border-l border-slate-200 flex flex-col overflow-hidden z-50">
-            <!-- 모바일 드래그 핸들 -->
-            <div class="md:hidden flex justify-center pt-2.5 pb-1">
-                <span class="w-10 h-1.5 rounded-full bg-slate-300"></span>
-            </div>
-
-            <!-- 패널 헤더 -->
-            <div class="px-5 py-3.5 border-b border-slate-200/80 flex items-center justify-between bg-slate-50/80 shrink-0">
-                <div>
-                    <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
-                        <span class="px-2 py-0.5 rounded-md bg-amber-500 text-white text-xs font-bold">기록</span>
-                        <span>최근 번역 히스토리</span>
-                    </h2>
-                    <p class="text-[11px] text-slate-500 mt-0.5">항목을 누르면 API 호출 없이 즉시 복원됩니다 (최대 50건)</p>
+    <!-- 번역 기록 슬라이드 드로어 -->
+    <div id="historyOverlay" aria-hidden="true" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex justify-end">
+        <div class="w-full max-w-md bg-slate-50 h-full shadow-2xl flex flex-col border-l border-slate-200">
+            <div class="px-4 py-3.5 bg-white border-b border-slate-200 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <h2 class="text-base font-bold text-slate-900">번역 기록</h2>
+                    <span class="text-xs text-slate-400">(최근 50건 자동 저장)</span>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <button id="clearAllHistoryBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 border border-rose-200/70 transition cursor-pointer">
+                    <button id="clearAllHistoryBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 transition cursor-pointer">
                         전체 삭제
                     </button>
-                    <button id="closeHistoryBtn" type="button" title="기록 닫기" class="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 transition cursor-pointer">
+                    <button id="closeHistoryBtn" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition cursor-pointer">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
                 </div>
             </div>
-
-            <!-- 히스토리 목록 본문 -->
-            <div id="historyListBody" class="p-4 overflow-y-auto overscroll-contain flex-grow space-y-2.5 bg-slate-50/50"></div>
-        </aside>
+            <div id="historyListContainer" class="flex-1 overflow-y-auto p-3.5 space-y-2.5"></div>
+        </div>
     </div>
+
+    <!-- 일본어 50음도 문자표 슬라이드 드로어 -->
+    <div id="kanaChartOverlay" aria-hidden="true" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex justify-end">
+        <div class="w-full max-w-lg bg-white h-full shadow-2xl flex flex-col border-l border-slate-200">
+            <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">일본어 50음도 문자표</h2>
+                    <p class="text-xs text-slate-500">글자를 누르면 발음이 재생되고 입력창에 추가됩니다</p>
+                </div>
+                <button id="closeKanaChartBtn" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- 카테고리 및 표기 필터 -->
+            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200">
+                    <button type="button" data-kana-cat="seion" class="kana-cat-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer">청음</button>
+                    <button type="button" data-kana-cat="dakuon" class="kana-cat-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">탁음·반탁음</button>
+                    <button type="button" data-kana-cat="yoon" class="kana-cat-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">요음</button>
+                </div>
+                <div class="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200">
+                    <button type="button" data-kana-script="both" class="kana-script-btn px-2 py-1 rounded-lg text-xs font-bold bg-slate-800 text-white cursor-pointer">히라/가타</button>
+                    <button type="button" data-kana-script="hira" class="kana-script-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">히라가나</button>
+                    <button type="button" data-kana-script="kata" class="kana-script-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">가타카나</button>
+                </div>
+            </div>
+
+            <div id="kanaGridContainer" class="flex-1 overflow-y-auto p-3.5 space-y-2 bg-slate-50/40"></div>
+        </div>
+    </div>
+
+    <!-- 하단 알림 토스트 -->
+    <div id="toastBanner" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900/95 text-white text-xs sm:text-sm font-semibold shadow-lg whitespace-nowrap"></div>
 
     <script>
         (function () {
             'use strict';
 
-            const API_KEY_STORAGE_KEY = 'gemini_api_key_local_v1';
-            const CACHE_STORAGE_KEY = 'ko_ja_translator_cache_v3';
+            // =========================================================================
+            // 1. 상수 및 사전 데이터 정의
+            // =========================================================================
+            const API_KEY_STORAGE_KEY = 'ko_ja_translator_api_keys_v2';
+            const WORKING_MODEL_STORAGE_KEY = 'ko_ja_translator_working_model_v1';
+            const CACHE_STORAGE_KEY = 'ko_ja_translator_cache_v2';
             const HISTORY_STORAGE_KEY = 'ko_ja_translator_history_v1';
-            const WORKING_MODEL_KEY = 'ko_ja_working_model_v1';
-            const CACHE_MAX_ENTRIES = 100;
+            const CACHE_MAX_ENTRIES = 150;
             const HISTORY_MAX_ENTRIES = 50;
-            // 무료 티어 일일 할당량이 넉넉한 모델 우선 배치
-            const BASE_TRANSLATION_MODELS = [
+
+            // 무료 일일 할당량 최적화 모델 순서 (Gemini 2.5 -> Gemma 3 14,400회 풀)
+            const TRANSLATION_MODELS = [
                 'gemini-2.5-flash-lite',
-                'gemma-3-27b-it',
-                'gemma-3-4b-it',
                 'gemini-2.5-flash',
-                'gemini-3-flash-preview'
+                'gemma-3-27b-it',
+                'gemma-3-4b-it'
             ];
 
-            function getOrderedModels() {
-                try {
-                    const savedModel = localStorage.getItem(WORKING_MODEL_KEY);
-                    if (savedModel && BASE_TRANSLATION_MODELS.includes(savedModel)) {
-                        return [savedModel, ...BASE_TRANSLATION_MODELS.filter(m => m !== savedModel)];
-                    }
-                } catch (_) {}
-                return BASE_TRANSLATION_MODELS;
-            }
-
-            function saveWorkingModel(modelName) {
-                try {
-                    localStorage.setItem(WORKING_MODEL_KEY, modelName);
-                } catch (_) {}
-            }
-
-            // 자주 쓰는 기본 인사말 즉시 사전 (API 호출 없이 0.0초 응답)
+            // API 키 소모 없이 즉시 응답하는 여행·일상 필수 사전
             const INSTANT_DICTIONARY = {
-                'ko->ja': {
-                    '안녕하세요': {
-                        translatedText: 'こんにちは',
-                        japanesePronunciationKo: '곤니치와',
-                        japaneseHiragana: 'こんにちは'
+                'ko-ja': {
+                    '이 열차는 난바역으로 가는 열차가 맞나요?': {
+                        translated: 'この電車は難波駅に行きますか？',
+                        pronunciation: '코노 덴샤와 난바에키니 이키마스카?',
+                        hiragana: 'このでんしゃはなんばえきにいきますか？'
                     },
-                    '감사합니다': {
-                        translatedText: 'ありがとうございます',
-                        japanesePronunciationKo: '아리가또 고자이마스',
-                        japaneseHiragana: 'ありがとうございます'
+                    '맛있는 라멘 가게가 있나요?': {
+                        translated: '美味しいラーメン屋さんはありますか？',
+                        pronunciation: '오이시이 라멘야상와 아리마스카?',
+                        hiragana: 'おいしいらーめんやさんはありますか？'
                     },
-                    '안녕하세요, 정말 감사합니다!': {
-                        translatedText: 'こんにちは、本当にありがとうございます！',
-                        japanesePronunciationKo: '곤니치와, 혼또니 아리가또 고자이마스!',
-                        japaneseHiragana: 'こんにちは、ほんとうにありがとうございます！'
+                    '화장실은 어디에 있나요?': {
+                        translated: 'トイレはどこにありますか？',
+                        pronunciation: '토이레와 도코니 아리마스카?',
+                        hiragana: 'といれはどこにありますか？'
                     },
-                    '이 근처에 맛있는 라멘 가게가 있나요?': {
-                        translatedText: 'この近くに美味しいラーメン屋さんはありますか？',
-                        japanesePronunciationKo: '코노 치카쿠니 오이시이 라-멘야상와 아리마스카?',
-                        japaneseHiragana: 'このちかくにおいしいラーメンやさんはありますか？'
+                    '계산서 좀 부탁드립니다.': {
+                        translated: 'お会計をお願いします。',
+                        pronunciation: '오카이케이오 오네가이시마스.',
+                        hiragana: 'おかいけいをおねがいします。'
                     }
                 },
-                'ja->ko': {
-                    'こんにちは': {
-                        translatedText: '안녕하세요',
-                        japanesePronunciationKo: '곤니치와',
-                        japaneseHiragana: 'こんにちは'
+                'ja-ko': {
+                    'この電車は難波駅に行きますか？': {
+                        translated: '이 전철은 난바역에 가나요?',
+                        pronunciation: '코노 덴샤와 난바에키니 이키마스카?',
+                        hiragana: 'このでんしゃはなんばえきにいきますか？'
                     },
-                    'ありがとうございます': {
-                        translatedText: '감사합니다',
-                        japanesePronunciationKo: '아리가또 고자이마스',
-                        japaneseHiragana: 'ありがとうございます'
-                    },
-                    'ありがとうございます。また会いましょう。': {
-                        translatedText: '감사합니다. 또 만나요.',
-                        japanesePronunciationKo: '아리가또 고자이마스. 마따 아이마쇼-.',
-                        japaneseHiragana: 'ありがとうございます。またあいましょう。'
+                    'お会計をお願いします。': {
+                        translated: '계산 부탁드립니다.',
+                        pronunciation: '오카이케이오 오네가이시마스.',
+                        hiragana: 'おかいけいをおねがいします。'
                     }
                 }
             };
 
-            // 히라가나 / 가타카나 학습 데이터 (청음 / 탁음·반탁음 / 요음)
+            const EXAMPLE_CHIPS = {
+                'ko-ja': [
+                    '이 열차는 난바역으로 가는 열차가 맞나요?',
+                    '맛있는 라멘 가게가 있나요?',
+                    '화장실은 어디에 있나요?',
+                    '계산서 좀 부탁드립니다.'
+                ],
+                'ja-ko': [
+                    'この電車は難波駅に行きますか？',
+                    'お会計をお願いします。',
+                    '駅の改札口はどこですか？'
+                ]
+            };
+
+            // 일본어 50음도 데이터
             const KANA_CHART_DATA = {
-                seion: {
-                    cols: 5,
-                    headers: ['あ단 (아)', 'い단 (이)', 'う단 (우)', 'え단 (에)', 'お단 (오)'],
-                    rows: [
-                        [['あ', 'ア', '아'], ['い', 'イ', '이'], ['う', 'ウ', '우'], ['え', 'エ', '에'], ['お', 'オ', '오']],
-                        [['か', 'カ', '카'], ['き', 'キ', '키'], ['く', 'ク', '쿠'], ['け', 'ケ', '케'], ['こ', 'コ', '코']],
-                        [['さ', 'サ', '사'], ['し', 'シ', '시'], ['す', 'ス', '스'], ['せ', 'セ', '세'], ['そ', 'ソ', '소']],
-                        [['た', 'タ', '타'], ['ち', 'チ', '치'], ['つ', 'ツ', '츠'], ['て', 'テ', '테'], ['と', 'ト', '토']],
-                        [['な', 'ナ', '나'], ['に', 'ニ', '니'], ['ぬ', 'ヌ', '누'], ['ね', 'ネ', '네'], ['の', 'ノ', '노']],
-                        [['は', 'ハ', '하'], ['ひ', 'ヒ', '히'], ['ふ', 'フ', '후'], ['へ', 'ヘ', '헤'], ['ほ', 'ホ', '호']],
-                        [['ま', 'マ', '마'], ['み', 'ミ', '미'], ['む', 'ム', '무'], ['め', 'メ', '메'], ['も', 'モ', '모']],
-                        [['や', 'ヤ', '야'], null, ['ゆ', 'ユ', '유'], null, ['よ', 'ヨ', '요']],
-                        [['ら', 'ラ', '라'], ['り', 'リ', '리'], ['る', 'ル', '루'], ['れ', 'レ', '레'], ['ろ', 'ロ', '로']],
-                        [['わ', 'ワ', '와'], null, null, null, ['を', 'ヲ', '오(조사)']],
-                        [['ん', 'ン', '응/ㄴ'], null, null, null, null]
-                    ]
-                },
-                dakuon: {
-                    cols: 5,
-                    headers: ['あ단 (아)', 'い단 (이)', 'う단 (우)', 'え단 (에)', 'お단 (오)'],
-                    rows: [
-                        [['が', 'ガ', '가'], ['ぎ', 'ギ', '기'], ['ぐ', 'グ', '구'], ['げ', 'ゲ', '게'], ['ご', 'ゴ', '고']],
-                        [['ざ', 'ザ', '자'], ['じ', 'ジ', '지'], ['ず', 'ズ', '즈'], ['ぜ', 'ゼ', '제'], ['ぞ', 'ゾ', '조']],
-                        [['だ', 'ダ', '다'], ['ぢ', 'ヂ', '지'], ['づ', 'ヅ', '즈'], ['で', 'デ', '데'], ['ど', 'ド', '도']],
-                        [['ば', 'バ', '바'], ['び', 'ビ', '비'], ['ぶ', 'ブ', '부'], ['べ', 'ベ', '베'], ['ぼ', 'ボ', '보']],
-                        [['ぱ', 'パ', '파'], ['ぴ', 'ピ', '피'], ['ぷ', 'プ', '푸'], ['ぺ', 'ペ', '페'], ['ぽ', 'ポ', '포']]
-                    ]
-                },
-                yoon: {
-                    cols: 3,
-                    headers: ['ゃ단 (야)', 'ゅ단 (유)', 'ょ단 (요)'],
-                    rows: [
-                        [['きゃ', 'キャ', '캬'], ['きゅ', 'キュ', '큐'], ['きょ', 'キョ', '쿄']],
-                        [['しゃ', 'シャ', '샤'], ['しゅ', 'シュ', '슈'], ['しょ', 'ショ', '쇼']],
-                        [['ちゃ', 'チャ', '차'], ['ちゅ', 'チュ', '추'], ['ちょ', 'チョ', '초']],
-                        [['にゃ', 'ニャ', '냐'], ['にゅ', 'ニュ', '뉴'], ['にょ', 'ニョ', '뇨']],
-                        [['ひゃ', 'ヒャ', '햐'], ['ひゅ', 'ヒュ', '휴'], ['ひょ', 'ヒョ', '효']],
-                        [['みゃ', 'ミャ', '먀'], ['みゅ', 'ミュ', '뮤'], ['みょ', 'ミョ', '묘']],
-                        [['りゃ', 'リャ', '랴'], ['りゅ', 'リュ', '류'], ['りょ', 'リョ', '료']],
-                        [['ぎゃ', 'ギャ', '갸'], ['ぎゅ', 'ギュ', '규'], ['ぎょ', 'ギョ', '교']],
-                        [['じゃ', 'ジャ', '자'], ['じゅ', 'ジュ', '주'], ['じょ', 'ジョ', '조']],
-                        [['びゃ', 'ビャ', '뱌'], ['びゅ', 'ビュ', '뷰'], ['びょ', 'ビョ', '뵤']],
-                        [['ぴゃ', 'ピャ', '퍄'], ['ぴゅ', 'ピュ', '퓨'], ['ぴょ', 'ピョ', '표']]
-                    ]
-                }
+                seion: [
+                    [['あ','ア','아'],['い','イ','이'],['う','ウ','우'],['え','エ','에'],['お','オ','오']],
+                    [['か','カ','카'],['き','キ','키'],['く','ク','쿠'],['け','ケ','케'],['こ','コ','코']],
+                    [['さ','サ','사'],['し','シ','시'],['す','ス','스'],['せ','セ','세'],['そ','ソ','소']],
+                    [['た','タ','타'],['ち','チ','치'],['つ','ツ','츠'],['て','テ','테'],['と','ト','토']],
+                    [['な','ナ','나'],['に','ニ','니'],['ぬ','ヌ','누'],['ね','ネ','네'],['の','ノ','노']],
+                    [['は','ハ','하'],['ひ','ヒ','히'],['ふ','フ','후'],['へ','ヘ','헤'],['ほ','ホ','호']],
+                    [['ま','マ','마'],['み','ミ','미'],['む','ム','무'],['め','メ','메'],['も','モ','모']],
+                    [['や','ヤ','야'],['','',''],['ゆ','ユ','유'],['','',''],['よ','ヨ','요']],
+                    [['ら','ラ','라'],['り','リ','리'],['る','ル','루'],['れ','レ','레'],['ろ','ロ','로']],
+                    [['わ','ワ','와'],['','',''],['を','ヲ','오'],['','',''],['ん','ン','응']]
+                ],
+                dakuon: [
+                    [['が','ガ','가'],['ぎ','ギ','기'],['ぐ','グ','구'],['げ','ゲ','게'],['ご','ゴ','고']],
+                    [['ざ','ザ','자'],['じ','ジ','지'],['ず','ズ','즈'],['ぜ','ゼ','제'],['ぞ','ゾ','조']],
+                    [['だ','ダ','다'],['ぢ','ヂ','지'],['づ','ヅ','즈'],['で','デ','데'],['ど','ド','도']],
+                    [['ば','バ','바'],['び','ビ','비'],['ぶ','ブ','부'],['べ','ベ','베'],['ぼ','ボ','보']],
+                    [['ぱ','パ','파'],['ぴ','ピ','피'],['ぷ','プ','푸'],['ぺ','ペ','페'],['ぽ','ポ','포']]
+                ],
+                yoon: [
+                    [['きゃ','キャ','캬'],['きゅ','キュ','큐'],['きょ','キョ','쿄']],
+                    [['しゃ','シャ','샤'],['しゅ','シュ','슈'],['しょ','ショ','쇼']],
+                    [['ちゃ','チャ','챠'],['ちゅ','チュ','츄'],['ちょ','チョ','쵸']],
+                    [['にゃ','ニャ','냐'],['にゅ','ニュ','뉴'],['にょ','ニョ','뇨']],
+                    [['ひゃ','ヒャ','햐'],['ひゅ','ヒュ','휴'],['ひょ','ヒョ','효']],
+                    [['みゃ','ミャ','먀'],['みゅ','ミュ','뮤'],['みょ','ミョ','묘']],
+                    [['りゃ','リャ','랴'],['りゅ','リュ','류'],['りょ','リョ','료']],
+                    [['ぎゃ','ギャ','갸'],['ぎゅ','ギュ','규'],['ぎょ','ギョ','교']],
+                    [['じゃ','ジャ','쟈'],['じゅ','ジュ','쥬'],['じょ','ジョ','죠']],
+                    [['びゃ','ビャ','뱌'],['びゅ','ビュ','뷰'],['びょ','ビョ','뵤']],
+                    [['ぴゃ','ピャ','퍄'],['ぴゅ','ピュ','퓨'],['ぴょ','ピョ','표']]
+                ]
             };
 
-            // 애플리케이션 중앙 상태
+            // 내장 가나 -> 한국어 독음 변환 테이블 (무료 보조 엔진 사용 시 활용)
+            const KANA_TO_KO_MAP = {
+                'きゃ':'캬','きゅ':'큐','きょ':'쿄','しゃ':'샤','しゅ':'슈','しょ':'쇼',
+                'ちゃ':'챠','ちゅ':'츄','ちょ':'쵸','にゃ':'냐','にゅ':'뉴','にょ':'뇨',
+                'ひゃ':'햐','ひゅ':'휴','ひょ':'효','みゃ':'먀','みゅ':'뮤','みょ':'묘',
+                'りゃ':'랴','りゅ':'류','りょ':'료','ぎゃ':'갸','ぎゅ':'규','ぎょ':'교',
+                'じゃ':'쟈','じゅ':'쥬','じょ':'죠','びゃ':'뱌','びゅ':'뷰','びょ':'뵤',
+                'ぴゃ':'퍄','ぴゅ':'퓨','ぴょ':'표',
+                'あ':'아','い':'이','う':'우','え':'에','お':'오',
+                'か':'카','き':'키','く':'쿠','け':'케','こ':'코',
+                'さ':'사','し':'시','す':'스','せ':'세','そ':'소',
+                'た':'타','ち':'치','つ':'츠','て':'테','と':'토',
+                'な':'나','に':'니','ぬ':'누','ね':'네','の':'노',
+                'は':'하','ひ':'히','ふ':'후','へ':'헤','ほ':'호',
+                'ま':'마','み':'미','む':'무','め':'메','も':'모',
+                'や':'야','ゆ':'유','よ':'요',
+                'ら':'라','り':'리','る':'루','れ':'레','ろ':'로',
+                'わ':'와','を':'오','ん':'응',
+                'が':'가','ぎ':'기','ぐ':'구','げ':'게','ご':'고',
+                'ざ':'자','じ':'지','ず':'즈','ぜ':'제','ぞ':'조',
+                'だ':'다','ぢ':'지','づ':'즈','で':'데','ど':'도',
+                'ば':'바','び':'비','ぶ':'부','べ':'베','ぼ':'보',
+                'ぱ':'파','ぴ':'피','ぷ':'푸','ぺ':'페','ぽ':'포',
+                'ー':'','っ':'','、':', ','。':'. ','？':'?','！':'!'
+            };
+
+            // =========================================================================
+            // 2. 애플리케이션 상태 및 DOM 참조
+            // =========================================================================
             const state = {
-                sourceLang: 'ko',
-                targetLang: 'ja',
-                translatedText: '',
-                japanesePronunciationKo: '',
-                japaneseHiragana: '',
-                japaneseRawText: '',
-                isLoading: false,
-                swapRotation: 0,
-                memoryCache: new Map(),
+                direction: 'ko-ja', // 'ko-ja' 또는 'ja-ko'
+                apiKeys: [],
+                currentKeyIndex: 0,
+                workingModel: localStorage.getItem(WORKING_MODEL_STORAGE_KEY) || '',
+                cache: {},
                 historyList: [],
-                fallbackApiKey: '',
+                isLoading: false,
                 activeAbortController: null,
                 kanaCategory: 'seion',
-                kanaScript: 'both'
+                kanaScript: 'both',
+                isKanaRendered: false,
+                isHistoryRendered: false,
+                lastResult: null
             };
 
-            // DOM 요소 참조 맵
             const dom = {
-                sourceInput: document.getElementById('sourceInput'),
-                targetOutput: document.getElementById('targetOutput'),
-                pronunciationOutput: document.getElementById('pronunciationOutput'),
-                hiraganaBox: document.getElementById('hiraganaBox'),
-                hiraganaOutput: document.getElementById('hiraganaOutput'),
-                sourceBadge: document.getElementById('sourceBadge'),
-                targetBadge: document.getElementById('targetBadge'),
-                targetHint: document.getElementById('targetHint'),
-                pronunciationScope: document.getElementById('pronunciationScope'),
-                speedIndicator: document.getElementById('speedIndicator'),
-                charCount: document.getElementById('charCount'),
-                translateBtn: document.getElementById('translateBtn'),
-                translateBtnText: document.getElementById('translateBtnText'),
-                translateIcon: document.getElementById('translateIcon'),
-                loadingSpinner: document.getElementById('loadingSpinner'),
-                swapBtn: document.getElementById('swapBtn'),
-                swapEmoji: document.getElementById('swapEmoji'),
-                copySourceBtn: document.getElementById('copySourceBtn'),
-                clearBtn: document.getElementById('clearBtn'),
-                speakTargetBtn: document.getElementById('speakTargetBtn'),
-                copyTargetBtn: document.getElementById('copyTargetBtn'),
-                speakJapaneseBtn: document.getElementById('speakJapaneseBtn'),
-                copyPronunciationBtn: document.getElementById('copyPronunciationBtn'),
-                toastContainer: document.getElementById('toastContainer'),
-                toggleApiKeyBtn: document.getElementById('toggleApiKeyBtn'),
-                apiKeyPanel: document.getElementById('apiKeyPanel'),
+                toggleApiKeyPanelBtn: document.getElementById('toggleApiKeyPanelBtn'),
+                apiKeyPanelBody: document.getElementById('apiKeyPanelBody'),
+                apiKeyChevron: document.getElementById('apiKeyChevron'),
+                apiKeyStatusDot: document.getElementById('apiKeyStatusDot'),
+                apiKeyStatusBadge: document.getElementById('apiKeyStatusBadge'),
                 apiKeyInput: document.getElementById('apiKeyInput'),
-                toggleKeyVisibilityBtn: document.getElementById('toggleKeyVisibilityBtn'),
+                toggleApiKeyVisibilityBtn: document.getElementById('toggleApiKeyVisibilityBtn'),
                 saveApiKeyBtn: document.getElementById('saveApiKeyBtn'),
                 clearApiKeyBtn: document.getElementById('clearApiKeyBtn'),
-                apiKeyStatusDot: document.getElementById('apiKeyStatusDot'),
-                apiKeyBtnLabel: document.getElementById('apiKeyBtnLabel'),
-                toggleKanaChartBtn: document.getElementById('toggleKanaChartBtn'),
-                kanaChartOverlay: document.getElementById('kanaChartOverlay'),
-                kanaChartBackdrop: document.getElementById('kanaChartBackdrop'),
-                closeKanaChartBtn: document.getElementById('closeKanaChartBtn'),
-                kanaGridHeader: document.getElementById('kanaGridHeader'),
-                kanaGridBody: document.getElementById('kanaGridBody'),
-                kanaInsertCheck: document.getElementById('kanaInsertCheck'),
-                toggleHistoryBtn: document.getElementById('toggleHistoryBtn'),
+                registeredKeyCountText: document.getElementById('registeredKeyCountText'),
+
+                sourceLangFlag: document.getElementById('sourceLangFlag'),
+                sourceLangName: document.getElementById('sourceLangName'),
+                targetLangFlag: document.getElementById('targetLangFlag'),
+                targetLangName: document.getElementById('targetLangName'),
+                swapLangBtn: document.getElementById('swapLangBtn'),
+
+                inputHeaderLabel: document.getElementById('inputHeaderLabel'),
+                outputHeaderLabel: document.getElementById('outputHeaderLabel'),
+                sourceTextarea: document.getElementById('sourceTextarea'),
+                exampleChipsContainer: document.getElementById('exampleChipsContainer'),
+                charCountLabel: document.getElementById('charCountLabel'),
+                speakSourceBtn: document.getElementById('speakSourceBtn'),
+                clearInputBtn: document.getElementById('clearInputBtn'),
+                translateBtn: document.getElementById('translateBtn'),
+                translateBtnText: document.getElementById('translateBtnText'),
+                translateBtnIcon: document.getElementById('translateBtnIcon'),
+                translateSpinner: document.getElementById('translateSpinner'),
+                cancelTranslateBtn: document.getElementById('cancelTranslateBtn'),
+
+                translatedOutputArea: document.getElementById('translatedOutputArea'),
+                speakTargetBtn: document.getElementById('speakTargetBtn'),
+                copyTargetBtn: document.getElementById('copyTargetBtn'),
+                pronunciationCard: document.getElementById('pronunciationCard'),
+                koreanPronunciationText: document.getElementById('koreanPronunciationText'),
+                copyPronBtn: document.getElementById('copyPronBtn'),
+                hiraganaReadingBox: document.getElementById('hiraganaReadingBox'),
+                hiraganaReadingText: document.getElementById('hiraganaReadingText'),
+                engineStatusText: document.getElementById('engineStatusText'),
+                speechRateSelect: document.getElementById('speechRateSelect'),
+
+                openHistoryBtn: document.getElementById('openHistoryBtn'),
                 historyCountBadge: document.getElementById('historyCountBadge'),
                 historyOverlay: document.getElementById('historyOverlay'),
-                historyBackdrop: document.getElementById('historyBackdrop'),
                 closeHistoryBtn: document.getElementById('closeHistoryBtn'),
                 clearAllHistoryBtn: document.getElementById('clearAllHistoryBtn'),
-                historyListBody: document.getElementById('historyListBody')
+                historyListContainer: document.getElementById('historyListContainer'),
+
+                openKanaChartBtn: document.getElementById('openKanaChartBtn'),
+                kanaChartOverlay: document.getElementById('kanaChartOverlay'),
+                closeKanaChartBtn: document.getElementById('closeKanaChartBtn'),
+                kanaGridContainer: document.getElementById('kanaGridContainer'),
+
+                toastBanner: document.getElementById('toastBanner')
             };
 
-            // 번역 히스토리 저장 · 불러오기 · 렌더링 · 열기/닫기 제어
+            // =========================================================================
+            // 3. 유틸리티 함수 (토스트, 클립보드, 음성 합성, 가나 발음 변환)
+            // =========================================================================
+            let toastTimer = null;
+            function showToast(message) {
+                dom.toastBanner.textContent = message;
+                dom.toastBanner.classList.remove('hidden', 'toast-enter');
+                void dom.toastBanner.offsetWidth;
+                dom.toastBanner.classList.add('toast-enter');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    dom.toastBanner.classList.add('hidden');
+                }, 2600);
+            }
+
             function escapeHtml(str) {
                 return String(str || '')
                     .replace(/&/g, '&amp;')
@@ -646,104 +557,286 @@
                     .replace(/'/g, '&#39;');
             }
 
-            function formatHistoryTime(ts) {
-                try {
-                    const d = new Date(ts);
-                    const mm = String(d.getMonth() + 1).padStart(2, '0');
-                    const dd = String(d.getDate()).padStart(2, '0');
-                    const hh = String(d.getHours()).padStart(2, '0');
-                    const min = String(d.getMinutes()).padStart(2, '0');
-                    return `${mm}/${dd} ${hh}:${min}`;
-                } catch (_) {
-                    return '';
+            function copyTextToClipboard(text, successMsg) {
+                if (!text || !text.trim()) {
+                    showToast('복사할 내용이 없습니다.');
+                    return;
                 }
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast(successMsg || '클립보드에 복사되었습니다.');
+                } catch (e) {
+                    showToast('복사에 실패했습니다.');
+                }
+                document.body.removeChild(textarea);
+            }
+
+            function speakText(text, langCode) {
+                if (!text || !text.trim()) {
+                    showToast('읽을 문장이 없습니다.');
+                    return;
+                }
+                if (!('speechSynthesis' in window)) {
+                    showToast('현재 브라우저에서 음성 듣기를 지원하지 않습니다.');
+                    return;
+                }
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = langCode;
+                utterance.rate = parseFloat(dom.speechRateSelect.value) || 0.95;
+                window.speechSynthesis.speak(utterance);
+            }
+
+            // 가타카나를 히라가나로 정규화 후 간이 한국어 독음 생성
+            function katakanaToHiragana(str) {
+                return str.replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+            }
+
+            function fallbackKanaToKorean(japaneseText) {
+                const hira = katakanaToHiragana(japaneseText || '');
+                let out = '';
+                let i = 0;
+                while (i < hira.length) {
+                    const two = hira.slice(i, i + 2);
+                    if (KANA_TO_KO_MAP[two] !== undefined) {
+                        out += KANA_TO_KO_MAP[two];
+                        i += 2;
+                        continue;
+                    }
+                    const one = hira[i];
+                    if (KANA_TO_KO_MAP[one] !== undefined) {
+                        out += KANA_TO_KO_MAP[one];
+                    } else {
+                        out += one;
+                    }
+                    i += 1;
+                }
+                return out.replace(/\s+/g, ' ').trim();
+            }
+
+            // =========================================================================
+            // 4. 다중 API 키 관리 (저장, 파싱, 검증, 로테이션)
+            // =========================================================================
+            function parseApiKeys(rawString) {
+                if (!rawString) return [];
+                const parts = rawString
+                    .split(/[\s,;\n\r]+/)
+                    .map(k => k.trim())
+                    .filter(k => k.length >= 10 && /^[A-Za-z0-9._-]+$/.test(k));
+                return Array.from(new Set(parts));
+            }
+
+            function loadStoredApiKeys() {
+                try {
+                    const saved = localStorage.getItem(API_KEY_STORAGE_KEY) || '';
+                    state.apiKeys = parseApiKeys(saved);
+                    if (state.apiKeys.length > 0) {
+                        dom.apiKeyInput.value = state.apiKeys.join(', ');
+                    }
+                } catch (e) {
+                    state.apiKeys = [];
+                }
+                syncApiKeyUI();
+            }
+
+            function syncApiKeyUI() {
+                const count = state.apiKeys.length;
+                dom.registeredKeyCountText.textContent = `등록된 API 키: ${count}개`;
+                if (count > 0) {
+                    dom.apiKeyStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0';
+                    dom.apiKeyStatusBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 shrink-0';
+                    dom.apiKeyStatusBadge.textContent = count > 1 ? `${count}개 키 로테이션 활성` : 'API 키 연결됨';
+                } else {
+                    dom.apiKeyStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
+                    dom.apiKeyStatusBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/80 shrink-0';
+                    dom.apiKeyStatusBadge.textContent = '미등록 · 보조엔진 사용중';
+                }
+            }
+
+            async function verifySingleApiKey(apiKey) {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 6000);
+                try {
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}&pageSize=1`, {
+                        method: 'GET',
+                        signal: controller.signal
+                    });
+                    clearTimeout(timer);
+                    return res.ok;
+                } catch (e) {
+                    clearTimeout(timer);
+                    return false;
+                }
+            }
+
+            async function handleSaveApiKeys() {
+                const raw = dom.apiKeyInput.value.trim();
+                const keys = parseApiKeys(raw);
+                if (keys.length === 0) {
+                    showToast('유효한 API 키 형식을 입력해 주세요. (최소 10자 이상)');
+                    return;
+                }
+
+                dom.saveApiKeyBtn.disabled = true;
+                dom.saveApiKeyBtn.textContent = '검증 중...';
+
+                const validKeys = [];
+                for (let i = 0; i < keys.length; i++) {
+                    const isValid = await verifySingleApiKey(keys[i]);
+                    if (isValid) {
+                        validKeys.push(keys[i]);
+                    }
+                }
+
+                dom.saveApiKeyBtn.disabled = false;
+                dom.saveApiKeyBtn.textContent = '저장 및 검증';
+
+                if (validKeys.length === 0) {
+                    showToast('입력한 API 키가 Google 서버 검증을 통과하지 못했습니다.');
+                    return;
+                }
+
+                state.apiKeys = validKeys;
+                state.currentKeyIndex = 0;
+                localStorage.setItem(API_KEY_STORAGE_KEY, validKeys.join(', '));
+                dom.apiKeyInput.value = validKeys.join(', ');
+                syncApiKeyUI();
+
+                const failedCount = keys.length - validKeys.length;
+                if (failedCount > 0) {
+                    showToast(`${validKeys.length}개 키 저장 완료 (무효 키 ${failedCount}개 제외)`);
+                } else {
+                    showToast(`${validKeys.length}개의 API 키가 검증·저장되었습니다!`);
+                }
+            }
+
+            function handleClearApiKeys() {
+                state.apiKeys = [];
+                state.currentKeyIndex = 0;
+                localStorage.removeItem(API_KEY_STORAGE_KEY);
+                dom.apiKeyInput.value = '';
+                syncApiKeyUI();
+                showToast('저장된 API 키가 삭제되었습니다.');
+            }
+
+            // =========================================================================
+            // 5. 로컬 캐시 & 번역 기록(History) 관리 (지연 렌더링 적용)
+            // =========================================================================
+            function loadPersistentCache() {
+                try {
+                    const raw = localStorage.getItem(CACHE_STORAGE_KEY);
+                    state.cache = raw ? JSON.parse(raw) : {};
+                } catch (e) {
+                    state.cache = {};
+                }
+            }
+
+            function storeCache(direction, text, resultObj) {
+                const key = `${direction}::${text.trim()}`;
+                state.cache[key] = resultObj;
+                const keys = Object.keys(state.cache);
+                if (keys.length > CACHE_MAX_ENTRIES) {
+                    delete state.cache[keys[0]];
+                }
+                try {
+                    localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(state.cache));
+                } catch (e) {
+                    // 용량 초과 무시
+                }
+            }
+
+            function lookupInstantOrCache(direction, text) {
+                const trimmed = text.trim();
+                if (INSTANT_DICTIONARY[direction] && INSTANT_DICTIONARY[direction][trimmed]) {
+                    return { ...INSTANT_DICTIONARY[direction][trimmed], sourceLabel: '즉시 사전 (0.0s)' };
+                }
+                const key = `${direction}::${trimmed}`;
+                if (state.cache[key]) {
+                    return { ...state.cache[key], sourceLabel: '저장된 캐시 (0.0s)' };
+                }
+                return null;
             }
 
             function loadHistory() {
                 try {
                     const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
-                    if (!raw) return;
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) {
-                        state.historyList = parsed.filter(
-                            item => item && typeof item.sourceText === 'string' && typeof item.translatedText === 'string'
-                        ).slice(0, HISTORY_MAX_ENTRIES);
-                    }
-                } catch (_) {
+                    state.historyList = raw ? JSON.parse(raw) : [];
+                } catch (e) {
                     state.historyList = [];
                 }
             }
 
-            function saveHistory() {
+            function saveHistoryToStorage() {
                 try {
-                    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(state.historyList.slice(0, HISTORY_MAX_ENTRIES)));
-                } catch (_) {}
+                    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(state.historyList));
+                } catch (e) {
+                    // 무시
+                }
+                syncHistoryBadge();
+                if (state.isHistoryRendered) {
+                    renderHistoryList();
+                }
             }
 
-            function addHistoryEntry(sourceLang, targetLang, sourceText, data) {
-                const trimmedSource = String(sourceText || '').trim();
-                const trimmedTarget = String(data?.translatedText || '').trim();
-                if (!trimmedSource || !trimmedTarget) return;
+            function addHistoryEntry(direction, sourceText, resultObj) {
+                const trimmedSource = sourceText.trim();
+                if (!trimmedSource || !resultObj || !resultObj.translated) return;
 
-                // 동일 방향·원문 항목이 있으면 제거 후 최신 맨 위로 이동
+                // 동일 문장 중복 제거 후 최상단 추가
                 state.historyList = state.historyList.filter(
-                    item => !(item.sourceLang === sourceLang && item.targetLang === targetLang && item.sourceText === trimmedSource)
+                    item => !(item.direction === direction && item.sourceText === trimmedSource)
                 );
 
                 state.historyList.unshift({
                     id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-                    sourceLang,
-                    targetLang,
+                    direction,
                     sourceText: trimmedSource,
-                    translatedText: trimmedTarget,
-                    japanesePronunciationKo: data.japanesePronunciationKo || '',
-                    japaneseHiragana: data.japaneseHiragana || '',
+                    translatedText: resultObj.translated,
+                    pronunciation: resultObj.pronunciation || '',
+                    hiragana: resultObj.hiragana || '',
                     createdAt: Date.now()
                 });
 
                 if (state.historyList.length > HISTORY_MAX_ENTRIES) {
                     state.historyList = state.historyList.slice(0, HISTORY_MAX_ENTRIES);
                 }
-
-                saveHistory();
-                renderHistoryList();
+                saveHistoryToStorage();
             }
 
-            function deleteHistoryEntry(id) {
-                state.historyList = state.historyList.filter(item => item.id !== id);
-                saveHistory();
-                renderHistoryList();
+            function formatHistoryTime(timestamp) {
+                const d = new Date(timestamp);
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                const dd = String(d.getDate()).padStart(2, '0');
+                const hh = String(d.getHours()).padStart(2, '0');
+                const min = String(d.getMinutes()).padStart(2, '0');
+                return `${mm}.${dd} ${hh}:${min}`;
             }
 
             function renderHistoryList() {
-                const count = state.historyList.length;
-                if (count > 0) {
-                    dom.historyCountBadge.textContent = String(count);
-                    dom.historyCountBadge.classList.remove('hidden');
-                    dom.clearAllHistoryBtn.classList.remove('hidden');
-                } else {
-                    dom.historyCountBadge.classList.add('hidden');
-                    dom.clearAllHistoryBtn.classList.add('hidden');
-                }
-
-                if (count === 0) {
-                    dom.historyListBody.innerHTML = `
-                        <div class="h-full min-h-[240px] flex flex-col items-center justify-center text-center px-6 py-10 text-slate-400">
-                            <svg class="w-10 h-10 mb-2.5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            <p class="text-sm font-semibold text-slate-500">저장된 번역 기록이 없습니다</p>
-                            <p class="text-xs text-slate-400 mt-1">번역을 실행하면 이곳에 자동으로 차곡차곡 저장됩니다.</p>
+                if (state.historyList.length === 0) {
+                    dom.historyListContainer.innerHTML = `
+                        <div class="h-48 flex flex-col items-center justify-center text-center text-slate-400 space-y-1.5">
+                            <p class="text-sm font-semibold">아직 저장된 번역 기록이 없습니다</p>
+                            <p class="text-xs">문장을 번역하면 이곳에 자동으로 기록됩니다</p>
                         </div>
                     `;
+                    state.isHistoryRendered = true;
                     return;
                 }
 
-                dom.historyListBody.innerHTML = state.historyList.map(item => {
-                    const dirBadge = item.sourceLang === 'ko'
+                dom.historyListContainer.innerHTML = state.historyList.map(item => {
+                    const isKoJa = item.direction === 'ko-ja';
+                    const dirBadge = isKoJa
                         ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">한 → 일</span>'
-                        : '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">일 → 한</span>';
-
-                    const pronHtml = item.japanesePronunciationKo
-                        ? `<div class="mt-1.5 text-xs font-medium text-amber-800 bg-amber-50/80 border border-amber-200/60 rounded-lg px-2.5 py-1 line-clamp-2">${escapeHtml(item.japanesePronunciationKo)}</div>`
+                        : '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-violet-50 text-violet-700 border border-violet-100">일 → 한</span>';
+                    const pronHtml = item.pronunciation
+                        ? `<p class="text-xs font-medium text-indigo-600 mt-1 line-clamp-1">${escapeHtml(item.pronunciation)}</p>`
                         : '';
 
                     return `
@@ -771,10 +864,23 @@
                         </div>
                     `;
                 }).join('');
+                state.isHistoryRendered = true;
+            }
+
+            function syncHistoryBadge() {
+                const count = state.historyList.length;
+                if (count > 0) {
+                    dom.historyCountBadge.textContent = String(count);
+                    dom.historyCountBadge.classList.remove('hidden');
+                } else {
+                    dom.historyCountBadge.classList.add('hidden');
+                }
             }
 
             function openHistoryDrawer() {
-                renderHistoryList();
+                if (!state.isHistoryRendered) {
+                    renderHistoryList();
+                }
                 dom.historyOverlay.classList.remove('hidden');
                 dom.historyOverlay.setAttribute('aria-hidden', 'false');
                 document.body.classList.add('overflow-hidden');
@@ -786,55 +892,46 @@
                 document.body.classList.remove('overflow-hidden');
             }
 
-            // 히라가나 / 가타카나 문자표 렌더링 및 열기/닫기 제어
+            // =========================================================================
+            // 6. 일본어 50음도 문자표 렌더링 (지연 렌더링 적용)
+            // =========================================================================
             function renderKanaChart() {
-                const dataset = KANA_CHART_DATA[state.kanaCategory] || KANA_CHART_DATA.seion;
-                const gridColsClass = dataset.cols === 3 ? 'grid-cols-3' : 'grid-cols-5';
+                const rows = KANA_CHART_DATA[state.kanaCategory] || [];
+                const gridColsClass = state.kanaCategory === 'yoon' ? 'grid-cols-3' : 'grid-cols-5';
 
-                dom.kanaGridHeader.className = `px-4 pt-2.5 pb-1 grid ${gridColsClass} gap-1.5 text-center text-[11px] font-bold text-indigo-600/80 bg-slate-50/60`;
-                dom.kanaGridHeader.innerHTML = dataset.headers.map(h => `<span>${h}</span>`).join('');
-
-                dom.kanaGridBody.innerHTML = dataset.rows.map(row => {
-                    const cellsHtml = row.map(cell => {
-                        if (!cell) {
-                            return `<div class="rounded-xl bg-slate-100/50 border border-transparent min-h-[58px]"></div>`;
+                dom.kanaGridContainer.innerHTML = rows.map(row => {
+                    const cellsHtml = row.map(([hira, kata, ko]) => {
+                        if (!hira) {
+                            return '<div class="rounded-xl bg-slate-100/50 border border-transparent p-2.5"></div>';
                         }
-                        const [hira, kata, koSound] = cell;
-                        const activeChar = state.kanaScript === 'katakana' ? kata : hira;
-
-                        let charDisplay = '';
-                        if (state.kanaScript === 'both') {
-                            charDisplay = `
-                                <div class="flex items-baseline justify-center gap-1 leading-none">
-                                    <span class="text-base sm:text-lg font-bold text-slate-900">${hira}</span>
-                                    <span class="text-xs sm:text-sm font-medium text-indigo-600">${kata}</span>
-                                </div>
-                            `;
-                        } else if (state.kanaScript === 'hiragana') {
-                            charDisplay = `<div class="text-lg sm:text-xl font-bold text-slate-900 leading-none">${hira}</div>`;
-                        } else {
-                            charDisplay = `<div class="text-lg sm:text-xl font-bold text-indigo-700 leading-none">${kata}</div>`;
+                        let mainChar = hira;
+                        let subChar = kata;
+                        if (state.kanaScript === 'hira') {
+                            mainChar = hira;
+                            subChar = '';
+                        } else if (state.kanaScript === 'kata') {
+                            mainChar = kata;
+                            subChar = '';
                         }
-
                         return `
-                            <button
-                                type="button"
-                                data-kana-char="${activeChar}"
-                                data-kana-hira="${hira}"
-                                class="kana-cell-btn group rounded-xl bg-white hover:bg-indigo-50 active:scale-95 border border-slate-200/90 hover:border-indigo-300 py-2 px-1 flex flex-col items-center justify-center gap-1 shadow-2xs transition cursor-pointer"
-                            >
-                                ${charDisplay}
-                                <span class="text-[11px] font-medium text-slate-500 group-hover:text-indigo-700">${koSound}</span>
+                            <button type="button" data-kana-char="${escapeHtml(mainChar)}" class="kana-cell rounded-xl bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 p-2.5 flex flex-col items-center justify-center shadow-2xs transition cursor-pointer active:scale-95">
+                                <div class="flex items-baseline gap-1">
+                                    <span class="text-lg font-bold text-slate-900">${escapeHtml(mainChar)}</span>
+                                    ${subChar ? `<span class="text-xs font-semibold text-slate-400">${escapeHtml(subChar)}</span>` : ''}
+                                </div>
+                                <span class="text-[11px] font-bold text-indigo-600 mt-0.5">${escapeHtml(ko)}</span>
                             </button>
                         `;
                     }).join('');
-
                     return `<div class="grid ${gridColsClass} gap-1.5">${cellsHtml}</div>`;
                 }).join('');
+                state.isKanaRendered = true;
             }
 
             function openKanaChart() {
-                renderKanaChart();
+                if (!state.isKanaRendered) {
+                    renderKanaChart();
+                }
                 dom.kanaChartOverlay.classList.remove('hidden');
                 dom.kanaChartOverlay.setAttribute('aria-hidden', 'false');
                 document.body.classList.add('overflow-hidden');
@@ -846,816 +943,418 @@
                 document.body.classList.remove('overflow-hidden');
             }
 
-            // 토스트 메시지 표시 (alert 대체)
-            function showToast(message, type = 'info') {
-                const colors = {
-                    success: 'bg-emerald-600 text-white border-emerald-500',
-                    warning: 'bg-amber-600 text-white border-amber-500',
-                    error: 'bg-rose-600 text-white border-rose-500',
-                    info: 'bg-slate-800 text-white border-slate-700'
-                };
-                const toast = document.createElement('div');
-                toast.className = `pointer-events-auto max-w-xs sm:max-w-sm px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
-                toast.textContent = message;
-                dom.toastContainer.appendChild(toast);
-
-                requestAnimationFrame(() => {
-                    toast.classList.remove('translate-y-2', 'opacity-0');
-                });
-
-                setTimeout(() => {
-                    toast.classList.add('translate-y-2', 'opacity-0');
-                    setTimeout(() => toast.remove(), 300);
-                }, 3200);
-            }
-
-            // 저장된 API 키 조회 및 상태 표시 동기화 (다중 키 쉼표 구분 지원 + 메모리 폴백)
-            function parseApiKeys(rawValue) {
-                return String(rawValue || '')
-                    .split(/[\s,;]+/)
-                    .map(k => k.replace(/[^0-9A-Za-z\-_.]/g, '').trim())
-                    .filter(k => k.length >= 10);
-            }
-
-            function getSavedApiKeys() {
-                let raw = '';
-                try {
-                    raw = localStorage.getItem(API_KEY_STORAGE_KEY) || '';
-                } catch (_) {}
-                if (!raw.trim()) raw = state.fallbackApiKey || '';
-                return parseApiKeys(raw);
-            }
-
-            function persistApiKey(keyVal) {
-                state.fallbackApiKey = keyVal;
-                try {
-                    localStorage.setItem(API_KEY_STORAGE_KEY, keyVal);
-                    return true;
-                } catch (_) {
-                    return false;
-                }
-            }
-
-            function removePersistedApiKey() {
-                state.fallbackApiKey = '';
-                try {
-                    localStorage.removeItem(API_KEY_STORAGE_KEY);
-                } catch (_) {}
-            }
-
-            function syncApiKeyUI() {
-                const keys = getSavedApiKeys();
-                if (keys.length > 0) {
-                    dom.apiKeyInput.value = keys.join(', ');
-                    dom.apiKeyStatusDot.classList.remove('bg-amber-400');
-                    dom.apiKeyStatusDot.classList.add('bg-emerald-500');
-                    dom.apiKeyBtnLabel.textContent = keys.length > 1
-                        ? `API 키 ${keys.length}개 저장됨`
-                        : 'API 키 저장됨';
-                } else {
-                    dom.apiKeyInput.value = '';
-                    dom.apiKeyStatusDot.classList.remove('bg-emerald-500');
-                    dom.apiKeyStatusDot.classList.add('bg-amber-400');
-                    dom.apiKeyBtnLabel.textContent = 'API 키 설정';
-                }
-            }
-
-            // 문자열 정규화 및 캐시 유틸
-            function normalizeText(str) {
-                return String(str || '').trim().replace(/\s+/g, ' ');
-            }
-
-            function buildCacheKey(src, tgt, text) {
-                return `${src}->${tgt}::${normalizeText(text)}`;
-            }
-
-            function loadPersistentCache() {
-                try {
-                    const raw = localStorage.getItem(CACHE_STORAGE_KEY);
-                    if (!raw) return;
-                    const entries = JSON.parse(raw);
-                    if (Array.isArray(entries)) {
-                        entries.forEach(([k, v]) => {
-                            if (k && v && typeof v.translatedText === 'string') {
-                                state.memoryCache.set(k, v);
-                            }
-                        });
-                    }
-                } catch (_) {}
-            }
-
-            function savePersistentCache() {
-                try {
-                    const entries = Array.from(state.memoryCache.entries()).slice(-CACHE_MAX_ENTRIES);
-                    localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(entries));
-                } catch (_) {}
-            }
-
-            function storeCache(src, tgt, text, data) {
-                const key = buildCacheKey(src, tgt, text);
-                if (state.memoryCache.has(key)) {
-                    state.memoryCache.delete(key);
-                }
-                state.memoryCache.set(key, data);
-                if (state.memoryCache.size > CACHE_MAX_ENTRIES) {
-                    const oldestKey = state.memoryCache.keys().next().value;
-                    state.memoryCache.delete(oldestKey);
-                }
-                savePersistentCache();
-            }
-
-            function lookupInstantOrCache(src, tgt, text) {
-                const dir = `${src}->${tgt}`;
-                const trimmed = String(text || '').trim();
-                if (INSTANT_DICTIONARY[dir] && INSTANT_DICTIONARY[dir][trimmed]) {
-                    return { ...INSTANT_DICTIONARY[dir][trimmed], sourceLabel: '즉시 사전 응답 (0.0s)' };
-                }
-                const cacheKey = buildCacheKey(src, tgt, text);
-                if (state.memoryCache.has(cacheKey)) {
-                    const cachedVal = state.memoryCache.get(cacheKey);
-                    return { ...cachedVal, sourceLabel: '캐시 즉시 응답 (0.0s)' };
-                }
-                return null;
-            }
-
-            // 언어 선택 및 UI 동기화
+            // =========================================================================
+            // 7. 언어 UI 동기화 및 결과 표시
+            // =========================================================================
             function updateLanguageUI() {
-                const isKoToJa = state.sourceLang === 'ko';
-                document.querySelectorAll('input[name="sourceLang"]').forEach(r => {
-                    r.checked = (r.value === state.sourceLang);
-                });
-                document.querySelectorAll('input[name="targetLang"]').forEach(r => {
-                    r.checked = (r.value === state.targetLang);
-                });
+                const isKoJa = state.direction === 'ko-ja';
+                dom.sourceLangFlag.textContent = isKoJa ? '🇰🇷' : '🇯🇵';
+                dom.sourceLangName.textContent = isKoJa ? '한국어' : '일본어';
+                dom.targetLangFlag.textContent = isKoJa ? '🇯🇵' : '🇰🇷';
+                dom.targetLangName.textContent = isKoJa ? '일본어' : '한국어';
 
-                dom.sourceBadge.textContent = isKoToJa ? '한국어' : '일본어';
-                dom.targetBadge.textContent = isKoToJa ? '일본어' : '한국어';
-                dom.sourceInput.placeholder = isKoToJa
-                    ? "번역할 한국어를 입력한 뒤 '번역하기' 버튼을 누르세요 (Enter: 번역, Shift+Enter: 줄바꿈)"
-                    : "번역할 일본어를 입력한 뒤 '번역하기' 버튼을 누르세요 (Enter: 번역, Shift+Enter: 줄바꿈)";
-                dom.pronunciationScope.textContent = isKoToJa
-                    ? '표시 대상: 번역된 일본어 발음'
-                    : '표시 대상: 입력한 일본어 원문 발음';
-            }
+                dom.inputHeaderLabel.textContent = isKoJa ? '한국어 입력' : '일본어 입력';
+                dom.outputHeaderLabel.textContent = isKoJa ? '일본어 번역 결과' : '한국어 번역 결과';
+                dom.sourceTextarea.placeholder = isKoJa
+                    ? '번역할 한국어 문장을 입력하세요... (Enter로 즉시 번역, Shift+Enter로 줄바꿈)'
+                    : '翻訳したい日本語を入力してください... (Enterで翻訳)';
 
-            function setLanguagePair(newSource, newTarget) {
-                state.sourceLang = newSource;
-                state.targetLang = newTarget;
-                updateLanguageUI();
+                const chips = EXAMPLE_CHIPS[state.direction] || [];
+                dom.exampleChipsContainer.innerHTML = chips.map(text => `
+                    <button type="button" data-example-text="${escapeHtml(text)}" class="example-chip px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 text-xs font-medium border border-slate-200/70 transition cursor-pointer">
+                        ${escapeHtml(text)}
+                    </button>
+                `).join('');
             }
 
             function swapLanguages() {
-                state.swapRotation += 180;
-                dom.swapEmoji.style.transform = `rotate(${state.swapRotation}deg)`;
-
-                const prevSource = state.sourceLang;
-                const prevTarget = state.targetLang;
-                setLanguagePair(prevTarget, prevSource);
-
-                if (state.translatedText.trim()) {
-                    const swappedText = state.translatedText.trim();
-                    dom.sourceInput.value = swappedText;
-                    dom.charCount.textContent = `${swappedText.length} / 1000자`;
+                state.direction = state.direction === 'ko-ja' ? 'ja-ko' : 'ko-ja';
+                if (state.lastResult && state.lastResult.translated) {
+                    dom.sourceTextarea.value = state.lastResult.translated;
+                    dom.charCountLabel.textContent = `${dom.sourceTextarea.value.length} / 1000`;
+                }
+                updateLanguageUI();
+                if (dom.sourceTextarea.value.trim()) {
                     translateText();
                 }
             }
 
-            function cancelActiveRequest() {
-                if (state.activeAbortController) {
-                    state.activeAbortController.abort();
-                    state.activeAbortController = null;
+            function renderTranslationResult(resultObj, statusLabel) {
+                state.lastResult = resultObj;
+                dom.translatedOutputArea.textContent = resultObj.translated;
+
+                if (resultObj.pronunciation && resultObj.pronunciation.trim()) {
+                    dom.pronunciationCard.classList.remove('hidden');
+                    dom.koreanPronunciationText.textContent = resultObj.pronunciation;
+                    if (resultObj.hiragana && resultObj.hiragana.trim()) {
+                        dom.hiraganaReadingBox.classList.remove('hidden');
+                        dom.hiraganaReadingText.textContent = resultObj.hiragana;
+                    } else {
+                        dom.hiraganaReadingBox.classList.add('hidden');
+                    }
+                } else {
+                    dom.pronunciationCard.classList.add('hidden');
                 }
+
+                dom.engineStatusText.textContent = statusLabel || '완료';
             }
 
             function setLoading(loading) {
                 state.isLoading = loading;
                 dom.translateBtn.disabled = loading;
-                if (loading) {
-                    dom.translateBtnText.textContent = '번역 중...';
-                    dom.translateIcon.classList.add('hidden');
-                    dom.loadingSpinner.classList.remove('hidden');
-                } else {
-                    dom.translateBtnText.textContent = '번역하기';
-                    dom.translateIcon.classList.remove('hidden');
-                    dom.loadingSpinner.classList.add('hidden');
-                }
+                dom.translateBtnText.textContent = loading ? '번역 중...' : '번역하기';
+                dom.translateBtnIcon.classList.toggle('hidden', loading);
+                dom.translateSpinner.classList.toggle('hidden', !loading);
+                dom.cancelTranslateBtn.classList.toggle('hidden', !loading);
             }
 
-            function clearAll() {
-                cancelActiveRequest();
-                setLoading(false);
-                dom.sourceInput.value = '';
-                dom.charCount.textContent = '0 / 1000자';
-                state.translatedText = '';
-                state.japanesePronunciationKo = '';
-                state.japaneseHiragana = '';
-                state.japaneseRawText = '';
-                dom.targetOutput.innerHTML = '<span class="text-slate-400 text-sm sm:text-base">번역된 문장이 여기에 표시됩니다.</span>';
-                dom.pronunciationOutput.innerHTML = '<span class="text-slate-400 font-normal text-sm sm:text-base">일본어의 한국어 발음(예: 아리가또 고자이마스)이 여기에 표시됩니다.</span>';
-                dom.hiraganaBox.classList.add('hidden');
-                dom.speedIndicator.textContent = '';
-                dom.sourceInput.focus();
+            // =========================================================================
+            // 8. AI 번역 호출 (다중 키 로테이션 + 모델 폴백 + 무료 보조 엔진 안전망)
+            // =========================================================================
+            function buildTranslationPrompt(direction, text) {
+                if (direction === 'ko-ja') {
+                    return `당신은 한·일 전문 통번역가입니다. 아래 한국어 문장을 가장 자연스럽고 실제 일본 현지인이 일상에서 쓰는 일본어로 번역하고, 한국어 독음과 히라가나 전체 읽기를 제공하세요.
+
+[번역 핵심 규칙]
+1. 교통·길찾기 맥락에서 "~로 가는 열차/전철/버스"는 종착역을 단정 짓는 "〜行き"로 임의 번역하지 말고, 목적지 경유·도착 여부를 묻는 자연스러운 회화 표현("〜に行きますか？" 또는 "〜に止まりますか？")을 우선 사용하세요.
+2. 도시 철도·지하철은 딱딱한 "列車" 대신 일상 회화체인 "電車"를 우선 사용하세요.
+3. 한국어 발음(pronunciation)은 일본어 실제 소리에 가깝게 한글로 표기하세요(예: ありがとうございます -> 아리가토 고자이마스).
+
+[출력 형식]
+반드시 아래 JSON 형식으로만 응답하고 다른 설명은 절대 붙이지 마세요:
+{"translated":"일본어 번역문","pronunciation":"한국어 발음","hiragana":"히라가나 전체 읽기"}
+
+입력 문장: ${text}`;
+                }
+                return `당신은 일·한 전문 통번역가입니다. 아래 일본어 문장을 자연스러운 한국어로 번역하고, 원문 일본어의 한국어 발음 표기와 히라가나 전체 읽기를 제공하세요.
+
+[출력 형식]
+반드시 아래 JSON 형식으로만 응답하고 다른 설명은 절대 붙이지 마세요:
+{"translated":"한국어 번역문","pronunciation":"원문 일본어의 한국어 발음","hiragana":"원문 일본어의 히라가나 읽기"}
+
+입력 문장: ${text}`;
             }
 
-            // 네트워크 요청 유틸 (지수 백오프 재시도 지원)
-            async function fetchWithRetry(url, options, maxRetries = 1) {
-                let delay = 600;
-                for (let attempt = 0; attempt <= maxRetries; attempt++) {
-                    try {
-                        const response = await fetch(url, options);
-                        if (!response.ok) {
-                            let detail = '';
-                            try {
-                                const errJson = await response.json();
-                                detail = errJson?.error?.message || '';
-                            } catch (_) {}
-                            throw new Error(`HTTP_${response.status}${detail ? ': ' + detail : ''}`);
-                        }
-                        return await response.json();
-                    } catch (error) {
-                        if (error.name === 'AbortError') throw error;
-                        if (String(error?.message || '').startsWith('HTTP_429')) throw error;
-                        if (attempt === maxRetries) throw error;
-                        await new Promise(resolve => setTimeout(resolve, delay));
-                        delay *= 2;
-                    }
+            function parseModelJsonResponse(rawText) {
+                const cleaned = String(rawText || '')
+                    .replace(/```json\s*/gi, '')
+                    .replace(/```\s*/g, '')
+                    .trim();
+                const start = cleaned.indexOf('{');
+                const end = cleaned.lastIndexOf('}');
+                if (start === -1 || end === -1 || end <= start) {
+                    throw new Error('JSON_PARSE_FAILED');
                 }
-            }
-
-            // 가나 → 한글 발음 변환기 (무료 보조 번역 엔진용)
-            function kanaToKoreanPronunciation(jpText) {
-                const text = String(jpText || '').trim();
-                if (!text) return '';
-
-                // 가타카나 -> 히라가나 정규화
-                let hira = text.replace(/[\u30A1-\u30F6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
-
-                // 2글자 요음/특수음 우선 매핑
-                const digrams = {
-                    'きゃ': '캬', 'きゅ': '큐', 'きょ': '쿄',
-                    'しゃ': '샤', 'しゅ': '슈', 'しょ': '쇼',
-                    'ちゃ': '차', 'ちゅ': '추', 'ちょ': '초',
-                    'にゃ': '냐', 'にゅ': '뉴', 'にょ': '뇨',
-                    'ひゃ': '햐', 'ひゅ': '휴', 'ひょ': '효',
-                    'みゃ': '먀', 'みゅ': '뮤', 'みょ': '묘',
-                    'りゃ': '랴', 'りゅ': '류', 'りょ': '료',
-                    'ぎゃ': '갸', 'ぎゅ': '규', 'ぎょ': '교',
-                    'じゃ': '자', 'じゅ': '주', 'じょ': '조',
-                    'びゃ': '뱌', 'びゅ': '뷰', 'びょ': '뵤',
-                    'ぴゃ': '퍄', 'ぴゅ': '퓨', 'ぴょ': '표',
-                    'ふぁ': '파', 'ふぃ': '피', 'ふぇ': '페', 'ふぉ': '포',
-                    'てぃ': '티', 'でぃ': '디', 'うぃ': '위', 'うぇ': '웨', 'うぉ': '워'
-                };
-
-                const singles = {
-                    'あ': '아', 'い': '이', 'う': '우', 'え': '에', 'お': '오',
-                    'か': '카', 'き': '키', 'く': '쿠', 'け': '케', 'こ': '코',
-                    'さ': '사', 'し': '시', 'す': '스', 'せ': '세', 'そ': '소',
-                    'た': '타', 'ち': '치', 'つ': '츠', 'て': '테', 'と': '토',
-                    'な': '나', 'に': '니', 'ぬ': '누', 'ね': '네', 'の': '노',
-                    'は': '하', 'ひ': '히', 'ふ': '후', 'へ': '헤', 'ほ': '호',
-                    'ま': '마', 'み': '미', 'む': '무', 'め': '메', 'も': '모',
-                    'や': '야', 'ゆ': '유', 'よ': '요',
-                    'ら': '라', 'り': '리', 'る': '루', 'れ': '레', 'ろ': '로',
-                    'わ': '와', 'を': '오', 'ん': '응',
-                    'が': '가', 'ぎ': '기', 'ぐ': '구', 'げ': '게', 'ご': '고',
-                    'ざ': '자', 'じ': '지', 'ず': '즈', 'ぜ': '제', 'ぞ': '조',
-                    'だ': '다', 'ぢ': '지', 'づ': '즈', 'で': '데', 'ど': '도',
-                    'ば': '바', 'び': '비', 'ぶ': '부', 'べ': '베', 'ぼ': '보',
-                    'ぱ': '파', 'ぴ': '피', 'ぷ': '푸', 'ぺ': '페', 'ぽ': '포',
-                    'ぁ': '아', 'ぃ': '이', 'ぅ': '우', 'ぇ': '에', 'ぉ': '오',
-                    'ゃ': '야', 'ゅ': '유', 'ょ': '요',
-                    'っ': 'ㅅ', 'ー': '-'
-                };
-
-                let out = '';
-                for (let i = 0; i < hira.length; i++) {
-                    const two = hira.slice(i, i + 2);
-                    if (digrams[two]) {
-                        out += digrams[two];
-                        i++;
-                        continue;
-                    }
-                    const ch = hira[i];
-                    // 문장 중간의 は(조사) -> 와 근사 처리
-                    if (ch === 'は' && i > 0 && /[ぁ-んァ-ヶ一-龥]/.test(hira[i - 1])) {
-                        out += '와';
-                        continue;
-                    }
-                    if (singles[ch]) {
-                        out += singles[ch];
-                    } else {
-                        out += ch;
-                    }
+                const parsed = JSON.parse(cleaned.slice(start, end + 1));
+                if (!parsed.translated) {
+                    throw new Error('EMPTY_TRANSLATION');
                 }
-                return out;
-            }
-
-            async function translateWithFreeBackupEngine(rawText, srcLang, tgtLang, signal) {
-                const pair = `${srcLang}|${tgtLang}`;
-                const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(rawText)}&langpair=${encodeURIComponent(pair)}`;
-                const res = await fetch(url, { method: 'GET', signal });
-                if (!res.ok) throw new Error(`BACKUP_HTTP_${res.status}`);
-                const data = await res.json();
-                const translated = String(data?.responseData?.translatedText || '').trim();
-                if (!translated || /MYMEMORY WARNING/i.test(translated)) {
-                    throw new Error('BACKUP_EMPTY');
-                }
-                const jpTargetText = tgtLang === 'ja' ? translated : rawText;
-                const pronKo = kanaToKoreanPronunciation(jpTargetText);
                 return {
-                    translatedText: translated,
-                    japanesePronunciationKo: pronKo || '(한자 포함 문장은 상단 [듣기] 버튼으로 발음을 확인해 주세요)',
-                    japaneseHiragana: ''
+                    translated: String(parsed.translated).trim(),
+                    pronunciation: String(parsed.pronunciation || '').trim(),
+                    hiragana: String(parsed.hiragana || '').trim()
                 };
             }
 
-            // Gemini API 호출로 양방향 번역 + 한국어 발음 + 히라가나 동시 획득
-            // (다중 키 자동 로테이션 및 한도 초과 시 무료 보조 번역 엔진 자동 폴백 지원)
-            async function translateText() {
-                const rawText = dom.sourceInput.value.trim();
-                if (!rawText) return;
-
-                if (rawText.length > 1000) {
-                    showToast('최대 1000자까지 입력할 수 있습니다.', 'warning');
-                    return;
-                }
-
-                // 1. 즉시 사전 또는 캐시 먼저 확인 (0.0초 응답)
-                const cached = lookupInstantOrCache(state.sourceLang, state.targetLang, rawText);
-                if (cached) {
-                    renderResult(cached, cached.sourceLabel);
-                    return;
-                }
-
-                // 진행 중인 이전 요청 취소
-                cancelActiveRequest();
+            async function callGeminiSingleAttempt(apiKey, modelName, promptText, outerSignal) {
                 const controller = new AbortController();
-                state.activeAbortController = controller;
-                const timeoutId = setTimeout(() => controller.abort(), 25000);
+                const timeoutId = setTimeout(() => controller.abort(), 5500);
+                const onOuterAbort = () => controller.abort();
+                if (outerSignal) outerSignal.addEventListener('abort', onOuterAbort);
 
-                setLoading(true);
-                const startTime = performance.now();
+                const isGemma = modelName.startsWith('gemma-');
+                const isGemini25 = modelName.startsWith('gemini-2.5');
+
+                const generationConfig = {
+                    temperature: 0.2,
+                    maxOutputTokens: 400
+                };
+                if (!isGemma) {
+                    generationConfig.responseMimeType = 'application/json';
+                }
+                if (isGemini25) {
+                    generationConfig.thinkingConfig = { thinkingBudget: 0 };
+                }
+
+                const payload = {
+                    contents: [{ role: 'user', parts: [{ text: promptText }] }],
+                    generationConfig
+                };
 
                 try {
-                    const userApiKeys = getSavedApiKeys();
-                    if (userApiKeys.length === 0) {
-                        // API 키가 없어도 무료 보조 엔진으로 즉시 번역 제공
-                        const backupData = await translateWithFreeBackupEngine(rawText, state.sourceLang, state.targetLang, controller.signal);
-                        const elapsedSec = ((performance.now() - startTime) / 1000).toFixed(1);
-                        storeCache(state.sourceLang, state.targetLang, rawText, backupData);
-                        renderResult(backupData, `무료 기본 번역 완료 (${elapsedSec}s)`);
-                        return;
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload),
+                        signal: controller.signal
+                    });
+                    clearTimeout(timeoutId);
+                    if (outerSignal) outerSignal.removeEventListener('abort', onOuterAbort);
+
+                    if (!res.ok) {
+                        const err = new Error(`HTTP_${res.status}`);
+                        err.status = res.status;
+                        throw err;
                     }
 
-                    const isKoToJa = state.sourceLang === 'ko';
-                    const systemInstruction = isKoToJa
-                        ? 'You are a Korean-Japanese translator. Translate Korean into natural polite Japanese (Desu/Masu form unless casual is clearly intended), provide Hangul phonetic pronunciation of the Japanese translation for Korean speakers, and provide full Hiragana reading. Nuance rules: When translating transit questions like "~로 가는 열차/전철/버스" (train/bus going to X), do NOT assume X is the final terminus (~行き); instead translate naturally as "〜に行きますか？" (or "〜に止まりますか？" if asking about stops), and prefer everyday "電車" over formal "列車" for subway/commuter trains.'
-                        : 'You are a Japanese-Korean translator. Translate Japanese into natural Korean, provide Hangul phonetic pronunciation of the original Japanese input for Korean speakers, and provide full Hiragana reading of the original Japanese input.';
+                    const data = await res.json();
+                    const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                    return parseModelJsonResponse(candidateText);
+                } catch (err) {
+                    clearTimeout(timeoutId);
+                    if (outerSignal) outerSignal.removeEventListener('abort', onOuterAbort);
+                    throw err;
+                }
+            }
 
-                    const userPrompt = isKoToJa
-                        ? `Translate this Korean text to Japanese and give Korean phonetic pronunciation:\n${rawText}`
-                        : `Translate this Japanese text to Korean and give Korean phonetic pronunciation of the Japanese text:\n${rawText}`;
+            // API 키 소진 또는 미등록 시 작동하는 무료 보조 번역 엔진 (MyMemory 공개 API + 내장 가나 발음기)
+            async function callFreeFallbackTranslator(direction, text, outerSignal) {
+                const langPair = direction === 'ko-ja' ? 'ko|ja' : 'ja|ko';
+                const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(langPair)}`;
+                const res = await fetch(url, { signal: outerSignal });
+                if (!res.ok) {
+                    throw new Error('FALLBACK_FAILED');
+                }
+                const data = await res.json();
+                const translated = (data?.responseData?.translatedText || '').trim();
+                if (!translated) {
+                    throw new Error('FALLBACK_EMPTY');
+                }
+                const jaTarget = direction === 'ko-ja' ? translated : text;
+                const hira = katakanaToHiragana(jaTarget);
+                const pron = fallbackKanaToKorean(jaTarget);
+                return {
+                    translated,
+                    pronunciation: pron,
+                    hiragana: hira
+                };
+            }
 
-                    const dynamicMaxTokens = Math.min(2048, Math.max(256, rawText.length * 4));
-                    const baseGenerationConfig = {
-                        temperature: 0.1,
-                        maxOutputTokens: dynamicMaxTokens,
-                        responseMimeType: 'application/json',
-                        responseSchema: {
-                            type: 'OBJECT',
-                            properties: {
-                                translatedText: { type: 'STRING' },
-                                japanesePronunciationKo: { type: 'STRING' },
-                                japaneseHiragana: { type: 'STRING' }
-                            },
-                            required: ['translatedText', 'japanesePronunciationKo', 'japaneseHiragana']
-                        }
-                    };
+            async function translateText() {
+                const rawText = dom.sourceTextarea.value;
+                const text = rawText.trim();
+                if (!text) {
+                    showToast('번역할 문장을 입력해 주세요.');
+                    dom.sourceTextarea.focus();
+                    return;
+                }
 
-                    const activeModels = getOrderedModels();
-                    let result = null;
-                    let lastModelError = null;
-                    let primaryQuotaOrAuthError = null;
-                    let usedKeyIndex = 0;
+                // 1단계: 즉시 사전 또는 로컬 캐시 히트 (API 소모 0회)
+                const instantHit = lookupInstantOrCache(state.direction, text);
+                if (instantHit) {
+                    renderTranslationResult(instantHit, instantHit.sourceLabel);
+                    addHistoryEntry(state.direction, text, instantHit);
+                    return;
+                }
 
-                    keyLoop:
-                    for (let kIdx = 0; kIdx < userApiKeys.length; kIdx++) {
-                        const currentApiKey = userApiKeys[kIdx];
+                if (state.isLoading && state.activeAbortController) {
+                    state.activeAbortController.abort();
+                }
 
-                        for (let i = 0; i < activeModels.length; i++) {
-                            const modelName = activeModels[i];
-                            const isGemmaModel = modelName.startsWith('gemma-');
-                            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(currentApiKey)}`;
+                const abortController = new AbortController();
+                state.activeAbortController = abortController;
+                setLoading(true);
+                dom.engineStatusText.textContent = '번역 중...';
 
-                            const payload = isGemmaModel
-                                ? {
-                                    contents: [{
-                                        parts: [{
-                                            text: `${systemInstruction}\n\nRespond ONLY with raw JSON (no markdown code blocks) matching this exact structure: {"translatedText":"...","japanesePronunciationKo":"...","japaneseHiragana":"..."}\n\n${userPrompt}`
-                                        }]
-                                    }],
-                                    generationConfig: {
-                                        temperature: 0.1,
-                                        maxOutputTokens: dynamicMaxTokens
+                const startTime = performance.now();
+                const promptText = buildTranslationPrompt(state.direction, text);
+
+                // 이전에 성공한 모델이 있으면 맨 앞으로 배치해 속도 극대화
+                const orderedModels = state.workingModel && TRANSLATION_MODELS.includes(state.workingModel)
+                    ? [state.workingModel, ...TRANSLATION_MODELS.filter(m => m !== state.workingModel)]
+                    : [...TRANSLATION_MODELS];
+
+                try {
+                    // 2단계: 등록된 다중 API 키 로테이션 순회
+                    const totalKeys = state.apiKeys.length;
+                    if (totalKeys > 0) {
+                        for (let kOffset = 0; kOffset < totalKeys; kOffset++) {
+                            const keyIdx = (state.currentKeyIndex + kOffset) % totalKeys;
+                            const currentKey = state.apiKeys[keyIdx];
+
+                            for (let mIdx = 0; mIdx < orderedModels.length; mIdx++) {
+                                if (abortController.signal.aborted) return;
+                                const modelName = orderedModels[mIdx];
+
+                                try {
+                                    const result = await callGeminiSingleAttempt(
+                                        currentKey,
+                                        modelName,
+                                        promptText,
+                                        abortController.signal
+                                    );
+                                    const elapsed = ((performance.now() - startTime) / 1000).toFixed(1);
+
+                                    state.currentKeyIndex = keyIdx;
+                                    state.workingModel = modelName;
+                                    localStorage.setItem(WORKING_MODEL_STORAGE_KEY, modelName);
+
+                                    storeCache(state.direction, text, result);
+                                    addHistoryEntry(state.direction, text, result);
+                                    const keyTag = totalKeys > 1 ? ` · 키#${keyIdx + 1}` : '';
+                                    renderTranslationResult(result, `AI 번역 완료 (${elapsed}s${keyTag})`);
+                                    setLoading(false);
+                                    return;
+                                } catch (err) {
+                                    if (abortController.signal.aborted) return;
+                                    // 401/403 인증 오류면 해당 키의 나머지 모델은 건너뛰고 다음 키로 즉시 이동
+                                    if (err.status === 401 || err.status === 403) {
+                                        break;
                                     }
+                                    // 429 한도 초과거나 타임아웃이면 다음 모델(Gemma 3 포함) 시도 후 다음 키로 이동
                                 }
-                                : {
-                                    contents: [{ parts: [{ text: userPrompt }] }],
-                                    systemInstruction: {
-                                        parts: [{ text: systemInstruction }]
-                                    },
-                                    generationConfig: (modelName.startsWith('gemini-3') || modelName.startsWith('gemini-2.5'))
-                                        ? { ...baseGenerationConfig, thinkingConfig: { thinkingBudget: 0 } }
-                                        : baseGenerationConfig
-                                };
-
-                            // 개별 모델이 5초 이상 지연되면 즉시 다음 모델로 전환
-                            const perModelController = new AbortController();
-                            const onUserAbort = () => perModelController.abort();
-                            controller.signal.addEventListener('abort', onUserAbort, { once: true });
-                            const perModelTimer = setTimeout(() => perModelController.abort(), 5000);
-
-                            try {
-                                result = await fetchWithRetry(apiUrl, {
-                                    method: 'POST',
-                                    headers: { 'Content-Type': 'application/json' },
-                                    body: JSON.stringify(payload),
-                                    signal: perModelController.signal
-                                }, 0);
-                                saveWorkingModel(modelName);
-                                usedKeyIndex = kIdx;
-                                break keyLoop;
-                            } catch (modelErr) {
-                                if (controller.signal.aborted) throw modelErr;
-                                lastModelError = (modelErr && modelErr.name === 'AbortError')
-                                    ? new Error('MODEL_TIMEOUT')
-                                    : modelErr;
-                                const errMsg = String(lastModelError?.message || '');
-                                if (!primaryQuotaOrAuthError && errMsg.startsWith('HTTP_429')) {
-                                    primaryQuotaOrAuthError = lastModelError;
-                                }
-                                // 429(한도 초과), 타임아웃, 또는 404/403/400인 경우 다음 예비 모델로 즉시 전환
-                                if ((errMsg === 'MODEL_TIMEOUT' || errMsg.startsWith('HTTP_429') || errMsg.startsWith('HTTP_404') || errMsg.startsWith('HTTP_403') || errMsg.startsWith('HTTP_400')) && i < activeModels.length - 1) {
-                                    continue;
-                                }
-                                // 현재 키의 모든 모델이 실패했고 다음 예비 키가 남아있다면 다음 키로 자동 로테이션
-                                if (kIdx < userApiKeys.length - 1) {
-                                    break;
-                                }
-                                throw primaryQuotaOrAuthError || lastModelError;
-                            } finally {
-                                clearTimeout(perModelTimer);
-                                controller.signal.removeEventListener('abort', onUserAbort);
                             }
                         }
                     }
 
-                    const rawResponseText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                    let parsed;
-                    try {
-                        const cleanedJson = rawResponseText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-                        parsed = JSON.parse(cleanedJson);
-                    } catch (_) {
-                        const jsonMatch = rawResponseText.match(/\{[\s\S]*\}/);
-                        if (jsonMatch) {
-                            parsed = JSON.parse(jsonMatch[0]);
-                        } else {
-                            throw new Error('JSON_PARSE_FAILED');
-                        }
-                    }
-
-                    const payloadData = {
-                        translatedText: parsed.translatedText || '',
-                        japanesePronunciationKo: parsed.japanesePronunciationKo || '',
-                        japaneseHiragana: parsed.japaneseHiragana || ''
-                    };
-
-                    const elapsedSec = ((performance.now() - startTime) / 1000).toFixed(1);
-                    storeCache(state.sourceLang, state.targetLang, rawText, payloadData);
-                    const keyBadge = userApiKeys.length > 1 ? ` · 키#${usedKeyIndex + 1}` : '';
-                    renderResult(payloadData, `AI 번역 완료 (${elapsedSec}s${keyBadge})`);
-                } catch (error) {
-                    if (error.name === 'AbortError') return;
-                    const errStr = String(error?.message || '');
-
-                    // Gemini 한도 초과(429) 또는 일시 오류 시 무료 보조 번역 엔진으로 끊김 없이 자동 전환
-                    if (errStr.startsWith('HTTP_429') || errStr === 'MODEL_TIMEOUT' || errStr.startsWith('HTTP_5')) {
-                        try {
-                            const backupData = await translateWithFreeBackupEngine(rawText, state.sourceLang, state.targetLang, controller.signal);
-                            const elapsedSec = ((performance.now() - startTime) / 1000).toFixed(1);
-                            storeCache(state.sourceLang, state.targetLang, rawText, backupData);
-                            renderResult(backupData, `무료 보조 번역 전환 (${elapsedSec}s)`);
-                            showToast('AI 일일 한도가 소진되어 무료 보조 번역 엔진으로 자동 전환되었습니다.', 'info');
-                            return;
-                        } catch (_) {
-                            // 보조 엔진마저 실패한 경우 기존 안내 표시
-                        }
-                    }
-
-                    if (errStr.startsWith('HTTP_429')) {
-                        showToast('오늘 무료 API 일일 사용 한도가 소진되었습니다. 새 프로젝트 키를 발급하거나 내일 다시 이용해 주세요.', 'warning');
-                    } else if (errStr.startsWith('HTTP_400') || errStr.startsWith('HTTP_401') || errStr.startsWith('HTTP_403')) {
-                        showToast('API 키가 유효하지 않거나 모델 권한이 없습니다. [API 키 설정]을 확인해 주세요.', 'error');
-                    } else {
-                        console.warn('Translation warning:', errStr);
-                        showToast('번역 중 일시적인 오류가 발생했습니다. 다시 시도해 주세요.', 'error');
+                    // 3단계: API 키가 없거나 모든 키 한도 소진 시 무료 보조 번역 엔진 자동 전환
+                    if (abortController.signal.aborted) return;
+                    const fallbackResult = await callFreeFallbackTranslator(
+                        state.direction,
+                        text,
+                        abortController.signal
+                    );
+                    const elapsed = ((performance.now() - startTime) / 1000).toFixed(1);
+                    storeCache(state.direction, text, fallbackResult);
+                    addHistoryEntry(state.direction, text, fallbackResult);
+                    const fallbackLabel = totalKeys > 0
+                        ? `무료 보조 엔진 전환 (${elapsed}s)`
+                        : `무료 보조 엔진 (${elapsed}s)`;
+                    renderTranslationResult(fallbackResult, fallbackLabel);
+                } catch (finalErr) {
+                    if (!abortController.signal.aborted) {
+                        dom.engineStatusText.textContent = '번역 실패';
+                        showToast('네트워크 상태를 확인한 후 다시 시도해 주세요.');
                     }
                 } finally {
-                    clearTimeout(timeoutId);
-                    if (state.activeAbortController === controller) {
+                    if (state.activeAbortController === abortController) {
                         state.activeAbortController = null;
                         setLoading(false);
                     }
                 }
             }
 
-            // 결과 화면 렌더링 (번역 결과 + 한국어 발음 + 히라가나)
-            function renderResult(data, sourceLabel = '', recordHistory = true) {
-                state.translatedText = data.translatedText || '';
-                state.japanesePronunciationKo = data.japanesePronunciationKo || '';
-                state.japaneseHiragana = data.japaneseHiragana || '';
-                state.japaneseRawText = state.targetLang === 'ja'
-                    ? state.translatedText
-                    : dom.sourceInput.value.trim();
-
-                dom.targetOutput.textContent = state.translatedText;
-                dom.pronunciationOutput.textContent = state.japanesePronunciationKo || '발음 정보가 없습니다.';
-                dom.speedIndicator.textContent = sourceLabel;
-
-                if (state.japaneseHiragana && state.japaneseHiragana.trim() !== state.japaneseRawText.trim()) {
-                    dom.hiraganaOutput.textContent = state.japaneseHiragana;
-                    dom.hiraganaBox.classList.remove('hidden');
-                } else {
-                    dom.hiraganaBox.classList.add('hidden');
-                }
-
-                if (recordHistory) {
-                    addHistoryEntry(state.sourceLang, state.targetLang, dom.sourceInput.value, data);
-                }
-            }
-
-            // 클립보드 복사 헬퍼 (iFrame 호환 execCommand 방식)
-            function copyTextToClipboard(text, label) {
-                if (!text || !text.trim()) {
-                    showToast(`복사할 ${label} 내용이 없습니다.`, 'warning');
-                    return;
-                }
-                const textarea = document.createElement('textarea');
-                textarea.value = text;
-                textarea.style.position = 'fixed';
-                textarea.style.opacity = '0';
-                document.body.appendChild(textarea);
-                textarea.select();
-                try {
-                    const success = document.execCommand('copy');
-                    if (success) {
-                        showToast(`${label}이(가) 클립보드에 복사되었습니다.`, 'success');
-                    } else {
-                        showToast('복사에 실패했습니다. 직접 선택해 복사해 주세요.', 'error');
-                    }
-                } catch (_) {
-                    showToast('복사 중 오류가 발생했습니다.', 'error');
-                } finally {
-                    document.body.removeChild(textarea);
-                }
-            }
-
-            // 복사 버튼 시각적 피드백 ("복사하기" -> "복사 완료 ✓")
-            function flashCopyButton(btnEl, originalText) {
-                if (!btnEl) return;
-                const labelEl = btnEl.querySelector('.copy-btn-label');
-                if (!labelEl) return;
-                labelEl.textContent = '복사 완료 ✓';
-                btnEl.classList.add('ring-2', 'ring-emerald-400', 'bg-emerald-50', 'text-emerald-700');
-                setTimeout(() => {
-                    labelEl.textContent = originalText;
-                    btnEl.classList.remove('ring-2', 'ring-emerald-400', 'bg-emerald-50', 'text-emerald-700');
-                }, 1500);
-            }
-
-            // 브라우저 Web Speech API 음성 합성 (TTS)
-            function speakText(text, langCode) {
-                if (!text || !text.trim()) {
-                    showToast('읽어줄 문장이 없습니다.', 'warning');
-                    return;
-                }
-                if (!('speechSynthesis' in window)) {
-                    showToast('현재 브라우저에서는 음성 듣기를 지원하지 않습니다.', 'warning');
-                    return;
-                }
-                window.speechSynthesis.cancel();
-                const utterance = new SpeechSynthesisUtterance(text);
-                utterance.lang = langCode === 'ja' ? 'ja-JP' : 'ko-KR';
-                utterance.rate = 0.95;
-                window.speechSynthesis.speak(utterance);
-            }
-
-            // 모든 이벤트 리스너 바인딩
+            // =========================================================================
+            // 9. 이벤트 바인딩
+            // =========================================================================
             function bindEvents() {
-                // 출발 언어 변경 시 도착 언어 자동 반대 설정
-                document.querySelectorAll('input[name="sourceLang"]').forEach(radio => {
-                    radio.addEventListener('change', (e) => {
-                        const newSource = e.target.value;
-                        const newTarget = newSource === 'ko' ? 'ja' : 'ko';
-                        setLanguagePair(newSource, newTarget);
-                    });
+                // API 키 아코디언 토글
+                dom.toggleApiKeyPanelBtn.addEventListener('click', () => {
+                    const isHidden = dom.apiKeyPanelBody.classList.toggle('hidden');
+                    dom.apiKeyChevron.classList.toggle('rotate-180', !isHidden);
                 });
 
-                // 도착 언어 변경 시 출발 언어 자동 반대 설정
-                document.querySelectorAll('input[name="targetLang"]').forEach(radio => {
-                    radio.addEventListener('change', (e) => {
-                        const newTarget = e.target.value;
-                        const newSource = newTarget === 'ko' ? 'ja' : 'ko';
-                        setLanguagePair(newSource, newTarget);
-                    });
+                dom.toggleApiKeyVisibilityBtn.addEventListener('click', () => {
+                    dom.apiKeyInput.type = dom.apiKeyInput.type === 'password' ? 'text' : 'password';
                 });
 
-                // 스왑 버튼
-                dom.swapBtn.addEventListener('click', swapLanguages);
+                dom.saveApiKeyBtn.addEventListener('click', handleSaveApiKeys);
+                dom.clearApiKeyBtn.addEventListener('click', handleClearApiKeys);
 
-                // 예시 문장 클릭
-                document.querySelectorAll('.sample-btn').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const lang = btn.getAttribute('data-sample-lang');
-                        const text = btn.getAttribute('data-sample-text');
-                        setLanguagePair(lang, lang === 'ko' ? 'ja' : 'ko');
-                        dom.sourceInput.value = text;
-                        dom.charCount.textContent = `${text.length} / 1000자`;
-                        translateText();
-                    });
+                // 언어 전환
+                dom.swapLangBtn.addEventListener('click', swapLanguages);
+
+                // 입력창 글자 수 및 Enter 단축키
+                dom.sourceTextarea.addEventListener('input', () => {
+                    dom.charCountLabel.textContent = `${dom.sourceTextarea.value.length} / 1000`;
                 });
 
-                // 입력창 글자수 카운팅 (자동 API 호출 없음 - 버튼/Enter 시에만 번역 실행)
-                dom.sourceInput.addEventListener('input', () => {
-                    const currentVal = dom.sourceInput.value;
-                    dom.charCount.textContent = `${currentVal.length} / 1000자`;
-                    if (!currentVal.trim()) {
-                        cancelActiveRequest();
-                        setLoading(false);
-                    }
-                });
-
-                // Enter 키로 즉시 번역 실행 (Shift+Enter는 줄바꿈)
-                dom.sourceInput.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
+                dom.sourceTextarea.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
                         e.preventDefault();
                         translateText();
                     }
                 });
 
-                // 번역하기 버튼
-                dom.translateBtn.addEventListener('click', () => {
-                    if (!dom.sourceInput.value.trim()) {
-                        showToast('번역할 문장을 입력해 주세요.', 'warning');
-                        dom.sourceInput.focus();
-                        return;
-                    }
+                // 예시 문장 칩 클릭 (이벤트 위임)
+                dom.exampleChipsContainer.addEventListener('click', (e) => {
+                    const btn = e.target.closest('.example-chip');
+                    if (!btn) return;
+                    const text = btn.getAttribute('data-example-text') || '';
+                    dom.sourceTextarea.value = text;
+                    dom.charCountLabel.textContent = `${text.length} / 1000`;
                     translateText();
                 });
 
-                // 복사 및 초기화 버튼
-                dom.copySourceBtn.addEventListener('click', () => copyTextToClipboard(dom.sourceInput.value, '입력 원문'));
-                dom.clearBtn.addEventListener('click', clearAll);
-
-                dom.copyTargetBtn.addEventListener('click', () => {
-                    copyTextToClipboard(state.translatedText, '번역 결과');
-                    if (state.translatedText) flashCopyButton(dom.copyTargetBtn, '복사하기');
-                });
-                dom.targetOutput.addEventListener('click', () => {
-                    if (state.translatedText) {
-                        copyTextToClipboard(state.translatedText, '번역 결과');
-                        flashCopyButton(dom.copyTargetBtn, '복사하기');
+                // 번역 및 중단 버튼
+                dom.translateBtn.addEventListener('click', translateText);
+                dom.cancelTranslateBtn.addEventListener('click', () => {
+                    if (state.activeAbortController) {
+                        state.activeAbortController.abort();
+                        state.activeAbortController = null;
                     }
+                    setLoading(false);
+                    dom.engineStatusText.textContent = '번역 중단됨';
                 });
 
-                dom.copyPronunciationBtn.addEventListener('click', () => {
-                    copyTextToClipboard(state.japanesePronunciationKo, '한국어 발음');
-                    if (state.japanesePronunciationKo) flashCopyButton(dom.copyPronunciationBtn, '발음 복사');
+                // 입력 지우기
+                dom.clearInputBtn.addEventListener('click', () => {
+                    dom.sourceTextarea.value = '';
+                    dom.charCountLabel.textContent = '0 / 1000';
+                    dom.translatedOutputArea.innerHTML = '<span class="text-slate-400 font-normal text-base">번역된 문장이 여기에 표시됩니다.</span>';
+                    dom.pronunciationCard.classList.add('hidden');
+                    dom.engineStatusText.textContent = '대기 중';
+                    state.lastResult = null;
+                    dom.sourceTextarea.focus();
                 });
 
-                // 음성 듣기 버튼
-                dom.speakTargetBtn.addEventListener('click', () => speakText(state.translatedText, state.targetLang));
-                dom.speakJapaneseBtn.addEventListener('click', () => speakText(state.japaneseRawText, 'ja'));
-
-                // 로컬 API 키 설정 패널 토글 & 눈 아이콘 표시/숨기기 & 검증/저장/삭제
-                dom.toggleApiKeyBtn.addEventListener('click', () => {
-                    dom.apiKeyPanel.classList.toggle('hidden');
-                    if (!dom.apiKeyPanel.classList.contains('hidden')) {
-                        dom.apiKeyInput.focus();
-                    }
+                // 원문 및 번역 결과 음성 듣기
+                dom.speakSourceBtn.addEventListener('click', () => {
+                    const lang = state.direction === 'ko-ja' ? 'ko-KR' : 'ja-JP';
+                    speakText(dom.sourceTextarea.value, lang);
                 });
 
-                dom.toggleKeyVisibilityBtn.addEventListener('click', () => {
-                    const isHidden = dom.apiKeyInput.type === 'password';
-                    dom.apiKeyInput.type = isHidden ? 'text' : 'password';
-                });
-
-                dom.saveApiKeyBtn.addEventListener('click', async () => {
-                    // 쉼표(,)·공백·줄바꿈으로 구분된 다중 API 키 정제 및 중복 제거
-                    const parsedKeys = Array.from(new Set(parseApiKeys(dom.apiKeyInput.value)));
-                    dom.apiKeyInput.value = parsedKeys.join(', ');
-
-                    if (parsedKeys.length === 0) {
-                        showToast('유효한 API 키(10자 이상)를 입력해 주세요.', 'warning');
-                        dom.apiKeyInput.focus();
+                dom.speakTargetBtn.addEventListener('click', () => {
+                    if (!state.lastResult || !state.lastResult.translated) {
+                        showToast('먼저 문장을 번역해 주세요.');
                         return;
                     }
-
-                    const originalBtnText = dom.saveApiKeyBtn.textContent;
-                    dom.saveApiKeyBtn.disabled = true;
-                    dom.saveApiKeyBtn.textContent = '검증 중...';
-
-                    const controller = new AbortController();
-                    const timerId = setTimeout(() => controller.abort(), 12000);
-
-                    try {
-                        const validKeys = [];
-                        let invalidCount = 0;
-
-                        for (const keyVal of parsedKeys) {
-                            const verifyUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(keyVal)}&pageSize=1`;
-                            const res = await fetch(verifyUrl, {
-                                method: 'GET',
-                                signal: controller.signal
-                            });
-
-                            if (res.ok || res.status === 429) {
-                                validKeys.push(keyVal);
-                            } else {
-                                invalidCount++;
-                            }
-                        }
-
-                        if (validKeys.length === 0) {
-                            showToast('입력한 API 키가 유효하지 않거나 만료되었습니다. 키를 다시 확인해 주세요.', 'error');
-                            return;
-                        }
-
-                        const joinedKeys = validKeys.join(', ');
-                        const savedToDisk = persistApiKey(joinedKeys);
-                        syncApiKeyUI();
-                        dom.apiKeyPanel.classList.add('hidden');
-
-                        const countMsg = validKeys.length > 1
-                            ? `총 ${validKeys.length}개의 API 키가 등록되었습니다! (한도 초과 시 자동 로테이션)`
-                            : 'API 키 검증 완료! 브라우저에 안전하게 저장되었습니다.';
-                        const warnSuffix = invalidCount > 0 ? ` (오류 키 ${invalidCount}개 제외됨)` : '';
-                        showToast(savedToDisk ? `${countMsg}${warnSuffix}` : `이 세션에 API 키 ${validKeys.length}개가 적용되었습니다.`, 'success');
-                    } catch (err) {
-                        if (err.name === 'AbortError') {
-                            showToast('검증 응답 시간이 초과되었습니다. 네트워크를 확인해 주세요.', 'error');
-                        } else {
-                            showToast(`API 키 검증 중 오류가 발생했습니다: ${err.message}`, 'error');
-                        }
-                    } finally {
-                        clearTimeout(timerId);
-                        dom.saveApiKeyBtn.disabled = false;
-                        dom.saveApiKeyBtn.textContent = originalBtnText;
-                    }
+                    const lang = state.direction === 'ko-ja' ? 'ja-JP' : 'ko-KR';
+                    speakText(state.lastResult.translated, lang);
                 });
 
-                dom.clearApiKeyBtn.addEventListener('click', () => {
-                    removePersistedApiKey();
-                    syncApiKeyUI();
-                    showToast('저장된 API 키가 삭제되었습니다.', 'info');
+                // 복사 버튼
+                dom.copyTargetBtn.addEventListener('click', () => {
+                    copyTextToClipboard(state.lastResult?.translated || '', '번역 결과가 복사되었습니다.');
                 });
 
-                // 히라가나 / 가타카나 문자표 열기·닫기
-                dom.toggleKanaChartBtn.addEventListener('click', openKanaChart);
-                dom.closeKanaChartBtn.addEventListener('click', closeKanaChart);
-                dom.kanaChartBackdrop.addEventListener('click', closeKanaChart);
+                dom.copyPronBtn.addEventListener('click', () => {
+                    copyTextToClipboard(state.lastResult?.pronunciation || '', '한국어 발음이 복사되었습니다.');
+                });
 
-                // 번역 히스토리 드로어 열기·닫기·전체 삭제·항목 클릭
-                dom.toggleHistoryBtn.addEventListener('click', openHistoryDrawer);
+                // 번역 기록 드로어 제어
+                dom.openHistoryBtn.addEventListener('click', openHistoryDrawer);
                 dom.closeHistoryBtn.addEventListener('click', closeHistoryDrawer);
-                dom.historyBackdrop.addEventListener('click', closeHistoryDrawer);
+                dom.historyOverlay.addEventListener('click', (e) => {
+                    if (e.target === dom.historyOverlay) closeHistoryDrawer();
+                });
 
                 dom.clearAllHistoryBtn.addEventListener('click', () => {
                     if (state.historyList.length === 0) return;
                     state.historyList = [];
-                    saveHistory();
-                    renderHistoryList();
-                    showToast('번역 기록이 모두 삭제되었습니다.', 'info');
+                    saveHistoryToStorage();
+                    showToast('모든 번역 기록이 삭제되었습니다.');
                 });
 
-                dom.historyListBody.addEventListener('click', (e) => {
+                dom.historyListContainer.addEventListener('click', (e) => {
                     const actionBtn = e.target.closest('button[data-action]');
                     if (actionBtn) {
                         e.stopPropagation();
                         const action = actionBtn.getAttribute('data-action');
                         const id = actionBtn.getAttribute('data-id');
-                        const targetItem = state.historyList.find(it => it.id === id);
-                        if (!targetItem) return;
+                        const item = state.historyList.find(h => h.id === id);
+                        if (!item) return;
 
                         if (action === 'speak') {
-                            const jpText = targetItem.targetLang === 'ja' ? targetItem.translatedText : targetItem.sourceText;
-                            speakText(jpText, 'ja');
+                            const jaText = item.direction === 'ko-ja' ? item.translatedText : item.sourceText;
+                            speakText(jaText, 'ja-JP');
                         } else if (action === 'copy') {
-                            copyTextToClipboard(targetItem.translatedText, '번역 결과');
+                            copyTextToClipboard(item.translatedText, '번역 결과가 복사되었습니다.');
                         } else if (action === 'delete') {
-                            deleteHistoryEntry(id);
-                            showToast('선택한 기록이 삭제되었습니다.', 'info');
+                            state.historyList = state.historyList.filter(h => h.id !== id);
+                            saveHistoryToStorage();
+                            showToast('기록이 삭제되었습니다.');
                         }
                         return;
                     }
@@ -1663,89 +1362,82 @@
                     const card = e.target.closest('.history-card');
                     if (!card) return;
                     const id = card.getAttribute('data-history-id');
-                    const item = state.historyList.find(it => it.id === id);
+                    const item = state.historyList.find(h => h.id === id);
                     if (!item) return;
 
-                    cancelActiveRequest();
-                    setLoading(false);
-                    setLanguagePair(item.sourceLang, item.targetLang);
-                    dom.sourceInput.value = item.sourceText;
-                    dom.charCount.textContent = `${item.sourceText.length} / 1000자`;
-                    renderResult(item, '기록에서 즉시 복원 (0.0s)', false);
+                    state.direction = item.direction;
+                    updateLanguageUI();
+                    dom.sourceTextarea.value = item.sourceText;
+                    dom.charCountLabel.textContent = `${item.sourceText.length} / 1000`;
+                    renderTranslationResult({
+                        translated: item.translatedText,
+                        pronunciation: item.pronunciation,
+                        hiragana: item.hiragana
+                    }, '기록에서 복원됨 (0.0s)');
                     closeHistoryDrawer();
-                    showToast('번역 기록을 불러왔습니다.', 'success');
+                    showToast('번역 기록을 불러왔습니다.');
                 });
 
-                document.addEventListener('keydown', (e) => {
-                    if (e.key === 'Escape') {
-                        if (!dom.kanaChartOverlay.classList.contains('hidden')) {
-                            closeKanaChart();
-                        }
-                        if (!dom.historyOverlay.classList.contains('hidden')) {
-                            closeHistoryDrawer();
-                        }
-                    }
+                // 50음도 문자표 드로어 제어
+                dom.openKanaChartBtn.addEventListener('click', openKanaChart);
+                dom.closeKanaChartBtn.addEventListener('click', closeKanaChart);
+                dom.kanaChartOverlay.addEventListener('click', (e) => {
+                    if (e.target === dom.kanaChartOverlay) closeKanaChart();
                 });
 
-                // 문자표 분류 탭 (청음 / 탁음 / 요음)
                 document.querySelectorAll('.kana-cat-btn').forEach(btn => {
                     btn.addEventListener('click', () => {
-                        state.kanaCategory = btn.getAttribute('data-kana-category');
+                        state.kanaCategory = btn.getAttribute('data-kana-cat');
                         document.querySelectorAll('.kana-cat-btn').forEach(b => {
                             const active = b === btn;
                             b.className = active
-                                ? 'kana-cat-btn py-1.5 px-2 rounded-lg text-xs font-semibold bg-white text-indigo-600 shadow-sm transition cursor-pointer'
-                                : 'kana-cat-btn py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                                ? 'kana-cat-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white cursor-pointer'
+                                : 'kana-cat-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer';
                         });
                         renderKanaChart();
                     });
                 });
 
-                // 문자표 표기 방식 탭 (함께 보기 / 히라가나 / 가타카나)
                 document.querySelectorAll('.kana-script-btn').forEach(btn => {
                     btn.addEventListener('click', () => {
                         state.kanaScript = btn.getAttribute('data-kana-script');
                         document.querySelectorAll('.kana-script-btn').forEach(b => {
                             const active = b === btn;
                             b.className = active
-                                ? 'kana-script-btn px-2.5 py-1 rounded-md font-semibold bg-white text-slate-800 shadow-sm transition cursor-pointer'
-                                : 'kana-script-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                                ? 'kana-script-btn px-2 py-1 rounded-lg text-xs font-bold bg-slate-800 text-white cursor-pointer'
+                                : 'kana-script-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer';
                         });
                         renderKanaChart();
                     });
                 });
 
-                // 문자표 글자 클릭 시 발음 재생 (+ 옵션 선택 시 입력창에 추가)
-                dom.kanaGridBody.addEventListener('click', (e) => {
-                    const cellBtn = e.target.closest('.kana-cell-btn');
-                    if (!cellBtn) return;
+                dom.kanaGridContainer.addEventListener('click', (e) => {
+                    const cell = e.target.closest('.kana-cell');
+                    if (!cell) return;
+                    const ch = cell.getAttribute('data-kana-char') || '';
+                    if (!ch) return;
+                    speakText(ch, 'ja-JP');
+                    if (state.direction === 'ja-ko') {
+                        dom.sourceTextarea.value += ch;
+                        dom.charCountLabel.textContent = `${dom.sourceTextarea.value.length} / 1000`;
+                    }
+                });
 
-                    const activeChar = cellBtn.getAttribute('data-kana-char');
-                    const hiraChar = cellBtn.getAttribute('data-kana-hira');
-                    speakText(hiraChar, 'ja');
-
-                    if (dom.kanaInsertCheck.checked) {
-                        if (state.sourceLang !== 'ja') {
-                            setLanguagePair('ja', 'ko');
-                        }
-                        const start = dom.sourceInput.selectionStart ?? dom.sourceInput.value.length;
-                        const end = dom.sourceInput.selectionEnd ?? dom.sourceInput.value.length;
-                        const current = dom.sourceInput.value;
-                        dom.sourceInput.value = current.slice(0, start) + activeChar + current.slice(end);
-                        const nextCursor = start + activeChar.length;
-                        dom.sourceInput.setSelectionRange(nextCursor, nextCursor);
-                        dom.charCount.textContent = `${dom.sourceInput.value.length} / 1000자`;
+                // ESC 키로 열려있는 드로어 닫기
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        closeHistoryDrawer();
+                        closeKanaChart();
                     }
                 });
             }
 
-            // 초기 실행
-            syncApiKeyUI();
+            // 초기 실행 (지연 렌더링으로 초기 로드 경량화 유지)
+            loadStoredApiKeys();
             loadPersistentCache();
             loadHistory();
-            renderHistoryList();
+            syncHistoryBadge();
             updateLanguageUI();
-            renderKanaChart();
             bindEvents();
         })();
     </script>
