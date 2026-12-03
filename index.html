@@ -28,8 +28,16 @@
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
         <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-base shadow-sm shrink-0">
-                    日韓
+                <div id="appLogoBox" class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-600 text-white flex items-center justify-center font-extrabold text-sm shadow-sm ring-1 ring-indigo-500/20 shrink-0 select-none overflow-hidden" aria-label="한일 번역&회화가이드 로고">
+                    <img id="customLogoImg" src="logo.png" alt="한일 번역&amp;회화가이드 로고" class="w-full h-full object-cover" onload="document.getElementById('fallbackLogoSvg')?.classList.add('hidden')" onerror="this.classList.add('hidden'); document.getElementById('fallbackLogoSvg')?.classList.remove('hidden')">
+                    <svg id="fallbackLogoSvg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m5 8 6 6" />
+                        <path d="m4 14 6-6 2-3" />
+                        <path d="M2 5h12" />
+                        <path d="M7 2h1" />
+                        <path d="m22 22-5-10-5 10" />
+                        <path d="M14 18h6" />
+                    </svg>
                 </div>
                 <div class="min-w-0">
                     <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">한일 번역&amp;회화가이드</h1>
